@@ -49,30 +49,7 @@
             </div>
         </div>
 
-        <div class="modal text-dark" id="numberModal">
-            <div class="modal-dialog">
-                <div class="modal-content">
-
-                <div class="modal-body">
-                    <h5 class="text-right mt-1 m-3">ثبت شماره جدید</h5>
-                    <label for="subject">عنوان برای شماره</label>
-                    <input type="text" class="form-control mb-2" :class="{'is-invalid':numberCreateError}" name="subject" placeholder="شماره رایتل من" v-model="subjectNumber">
-                    <label for="number">شماره موبایل</label>
-                    <input type="text" class="form-control name mb-1" :class="{'is-invalid':numberCreateError}" name="number" placeholder="9121231234" v-model="numberNumber">
-                    <div class="text-danger" v-if="numberCreateError">{{numberCreateError}}</div>                    
-                    <small class="text-muted">فرمت شماره 9121231234 و به لاتین باشد</small>
-                </div>
-
-                <div class="modal-footer row">
-                    <div class="col text-left"><button type="button" class="btn btn-danger closeModal" data-dismiss="modal">انصراف</button></div>
-                    <div class="col text-right">
-                        <button @click="numberCreate()" class="btn text-light" style="background-color: #3c0b64;">ثبت شماره</button>
-                    </div>
-                </div>
-
-                </div>
-            </div>
-        </div>
+        <NumberModal :user-id="user.id" @created="refreshNumbers" />
 
         <div class="user-card-full" >
 
@@ -431,12 +408,14 @@
 import axios from 'axios'
 const { paginatedResults } = require('@/utils/apiTransport.cjs')
 import DatePicker from 'vue3-persian-datetime-picker'
+import NumberModal from '@/components/NumberModal.vue'
 // import User from '@/components/User.vue'
 
 export default {
   name: 'DashboardPage',
   components: {
-    DatePicker
+    DatePicker,
+    NumberModal
     // User,
   }, 
   data () {
@@ -451,9 +430,6 @@ export default {
       edit: false,
       imageAvatar: true,
 
-      subjectNumber: '',
-      numberNumber: '',
-      numberCreateError: '',
       user: {},
       amount: '',
       doctor: {},
@@ -694,30 +670,13 @@ export default {
             return `تومان ${money.substr(1,money.length-4)}`
         }
     },
-    numberCreate() {
-        if (this.numberNumber.length < 10 || this.numberNumber.length > 10 || this.subjectNumber.length < 3) {
-            this.numberCreateError = "موبایل باید ۱۰ شماره باشد و عنوان حداقل ۳ کاراکتر باشد"
-            if (this.numberNumber.length == 0 || this.subjectNumber.length==0 ) {
-                this.numberCreateError = "فیلد موبایل و عنوان اجباری هست"
-            }
-        } else {
-            document.querySelectorAll('.closeModal').forEach(modal => {
-                modal.click()
-            });
-            this.numberCreateError = ''
-            axios.post('numbers/', {
-                userId: this.user.id,
-                number: this.numberNumber,
-                subject: this.subjectNumber,
-            })
-            .then(response => { 
-                console.table(response)
-                axios.get('numbers/').then(response => {
-                    this.numbers = paginatedResults(response)
-                    this.numbersLoadError = ''
-                }).catch(() => { this.numbersLoadError = 'دریافت شماره‌ها ناموفق بود. دوباره تلاش کنید.' })
-            })
-        }
+    refreshNumbers() {
+        return axios.get('numbers/').then(response => {
+            this.numbers = paginatedResults(response)
+            this.numbersLoadError = ''
+        }).catch(() => {
+            this.numbersLoadError = 'دریافت شماره‌ها ناموفق بود. دوباره تلاش کنید.'
+        })
     },
     num2fa(element) {
         let faNum   = '';

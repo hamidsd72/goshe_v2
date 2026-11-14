@@ -28,6 +28,7 @@ import Provision          from '../views/Provision.vue'
 import Index              from '../views/admin/Index.vue'
 import AuthorDetail       from '../views/admin/AuthorDetail.vue'
 import UserDetail         from '../views/admin/UserDetail.vue'
+import Accounting         from '../views/admin/Accounting.vue'
 import Questions          from '../views/Questions.vue'
 import Pwa                from '../views/Pwa.vue'
 import ExamIndex          from '../views/exam/Index.vue'
@@ -238,7 +239,7 @@ const routes = [
     path: '/admin/accounting',
     alias: '/revenue/admin/accounting',
     name: 'AdminAccounting',
-    component: () => import('../views/admin/Accounting.vue'),
+    component: Accounting,
     meta: { loginRequired: true }
   },
   {

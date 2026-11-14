@@ -1,5 +1,5 @@
 <template>
-    <div class="Register text-light">
+    <div class="Register">
         <div v-if="alert" class="alert alert-warning alert-dismissible fade show" role="alert">
             <a class="float-right h1" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></a> 
             <h6 class="violet text-center mt-2 ml-5">کد تایید به شماره ارسال شد</h6>
@@ -9,7 +9,7 @@
             <h6 class="mb-4">کد ارسال شده را وارد کنید</h6>
             <div class="mt-lg-4 mb-4">
                 <div v-if="this.timer>=1" class="form-group">
-                    <input type="text" inputmode="numeric" autocomplete="one-time-code" class="form-control text-left name" :class="{'is-invalid':codeE===true}" placeholder="کد ۶ رقمی را وارد کنید" v-model="code">
+                    <input type="text" inputmode="numeric" autocomplete="one-time-code" class="form-control text-left name" :class="{'is-invalid':codeE===true}" placeholder="کد ۵ رقمی را وارد کنید" v-model="code">
                     <div class="text-danger" v-if="codeE">{{codeEM}}</div>
                 </div>
                 <button @click="doAuthor" v-if="this.timer>=1" class="btn btn-block btn-light" style="color:#3c0b64;">ورود کد</button>
@@ -51,7 +51,7 @@
                         <h5 class=" mb-4">کد ارسال شده را وارد کنید</h5>
                         <div class="mt-lg-4 mb-4">
                             <div class="form-group " v-if="this.timer>=1">
-                                <input type="text" inputmode="numeric" autocomplete="one-time-code" class="form-control text-left name" :class="{'is-invalid':codeE===true}" placeholder="کد ۶ رقمی را وارد کنید" v-model="code">
+                                <input type="text" inputmode="numeric" autocomplete="one-time-code" class="form-control text-left name" :class="{'is-invalid':codeE===true}" placeholder="کد ۵ رقمی را وارد کنید" v-model="code">
                                 <div class="text-danger" v-if="codeE">{{codeEM}}</div>
                             </div>
                             <button @click="doAuthor" v-if="this.timer>=1" class="btn btn-block btn-light" style="color:#3c0b64;">ورود کد</button>
@@ -79,18 +79,18 @@
                     </div>
                     <div v-if="!nextStep" class="col-12 col-lg-10 mx-auto">
 
-                        <h4 class="d-none d-lg-block text-right border-bottom" style="color: #fdfefe;">
+                        <h4 class="d-none d-lg-block text-right border-bottom">
                             ثبت نام مشاور
                             <div class="mt-3 h6">گوش شنوا شروع تحقق یک رویاست</div>
                         </h4>
-                        <h5 class="d-lg-none text-right pt-4" style="color: #fdfefe;">
+                        <h5 class="d-lg-none text-right pt-4">
                             ثبت نام مشاور
                             <h6 class="mt-2">گوش شنوا شروع تحقق یک رویاست</h6>
                         </h5>
 
                         <div class="form-group text-right mb-lg-4 mt-4">
                             <label for="usernameInput">شماره موبایل خود را وارد کنید</label>
-                            <div class="input-group mb-2 mt-2 mt-lg-4">
+                            <div class="input-group mb-2 mt-2 mt-lg-4" style="direction: ltr;">
                                 <div class="input-group-prepend">
                                 <div class="input-group-text">+98</div>
                                 </div>
@@ -99,10 +99,10 @@
                             <div class="text-danger" v-if="usernameE">{{usernameEM}}</div>
                         </div>
 
-                        <div><button v-if="!submited" @click="createCode" class="btn btn-block btn-light  mb-2" style="color:#3c0b64;">ثبت مشاور</button></div>
+                        <div><button v-if="!submited" @click="createCode" class="btn btn-block btn-success mb-2">ثبت مشاور</button></div>
                     </div>
                     <div class="form-group form-check">
-                        با ثبت نام <a href="https://gosheshenava.com/terms/" class="text-light" >قوانین و مقررات</a> را می پذیرم
+                        با ثبت نام <a href="https://gosheshenava.com/terms/">قوانین و مقررات</a> را می پذیرم
                     </div>
 
                 </div>
@@ -259,6 +259,7 @@ export default {
         // });
 
         this.$store.state.filter = false
+        this.$store.state.runAnimation = false
 
         // $(document).ready(function () {
         //     $('.name').keypress(function (e) {

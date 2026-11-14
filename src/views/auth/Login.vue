@@ -18,7 +18,7 @@
                     </div>
                     <div class="mb-3">
                         <div class="form-group ">
-                            <input type="text" inputmode="numeric" autocomplete="one-time-code" class="form-control text-left name" :class="{'is-invalid':codeE===true}" placeholder="کد ۶ رقمی را وارد کنید" v-model="code">
+                            <input type="text" inputmode="numeric" autocomplete="one-time-code" class="form-control text-left name" :class="{'is-invalid':codeE===true}" placeholder="کد ۵ رقمی را وارد کنید" v-model="code">
                             <div class="text-danger" v-if="codeE">{{codeEM}}</div>
                         </div>
                         <button @click="doLogin" class="btn btn-block btn-success">ورود کد</button>

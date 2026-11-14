@@ -169,7 +169,7 @@ test('dashboard numbers request handles malformed and empty responses without un
       .replace(/^import .+$/gm, '').replace('export default', 'module.exports =')
     const urls = []
     const sandbox = {
-      module: { exports: {} }, DatePicker: {}, localStorage: { setItem() {} },
+      module: { exports: {} }, DatePicker: {}, NumberModal: {}, localStorage: { setItem() {} },
       require: () => ({ paginatedResults }),
       axios: { get(url) {
         urls.push(url)

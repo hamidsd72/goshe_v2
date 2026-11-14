@@ -70,3 +70,9 @@ test('reversal gets a stable UUID on HTTP-capable crypto API', () => {
   assert.match(page.reversal.request_id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
   assert.equal(page.reversal.payment.id, 123)
 })
+
+test('historical report payment defaults use the capped current debt', () => {
+  const page = fixture(async () => ({}))
+  assert.equal(page.remainingPayable({ balance: 100000, period_remaining_payable: 60000 }), 60000)
+  assert.equal(page.remainingPayable({ balance: 100000, period_remaining_payable: 0 }), 0)
+})

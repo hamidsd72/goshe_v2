@@ -381,7 +381,7 @@
     
                         <div v-if="nextStep" >
                             <div v-if="this.timer>=1" class="form-group">
-                                <input type="text" class="form-control text-left name" :class="{'is-invalid':codeE===true}" placeholder="کد ۶ رقمی را وارد کنید" v-model="code">
+                                <input type="text" class="form-control text-left name" :class="{'is-invalid':codeE===true}" placeholder="کد ۵ رقمی را وارد کنید" v-model="code">
                                 <div class="text-danger" v-if="codeE">{{codeEM}}</div>
                             </div>
                             <button @click="doLogin" v-if="this.timer>=1" class="btn btn-info btn-block text-light mb-2">ورود کد</button>

@@ -9,7 +9,7 @@
         <div class="row">
           <!-- <div class="col border p-1 p-lg-2">شناسه تماس | عملیات</div> -->
           <div class="col border p-1 p-lg-2">شناسه تماس</div>
-          <div class="col border p-1 p-lg-2">وضعیت</div>
+          <div class="col border p-1 p-lg-2">نوع تماس | وضعیت</div>
           <div class="col border p-1 p-lg-2">مبلغ</div>
           <div class="col-4 col-lg border p-1 p-lg-2">تاریخ</div>
         </div>
@@ -20,11 +20,12 @@
               <button v-else onclick="add_to_blacklist(t.id)" class="btn btn-sm btn-warning">مسدود کردن {{t.id}}</button>
             </div>
             <div v-else>{{t.id}}</div>
-            <div>{{t.id}}</div>
           </div>
           <div class="col border p-1 p-lg-2" :class="t.authorId===user.id ? 'text-success': ''">
-            {{t.authorId===user.id ? ' دریافتی ': ' گرفته شده '}}
-            <div v-html="setStatus(t.type)"></div>
+            <div class="d-flex">
+              {{t.authorId===user.id ? ' دریافتی ': ' گرفته شده '}} | 
+              <div class="pr-2" v-html="setStatus(t.type)"></div>
+            </div>
           </div>
           <div class="col border p-1 p-lg-2" >
             <div v-if="t.call_amount && t.call_amount > 9" class="col-lg mb-2">

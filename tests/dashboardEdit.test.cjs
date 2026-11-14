@@ -20,7 +20,7 @@ function fixture(reply = () => Promise.resolve({ data: {} })) {
   const script = source.match(/<script>([\s\S]*?)<\/script>/)[1]
     .replace(/^import .+$/gm, '').replace('export default', 'module.exports =')
   const sandbox = {
-    module: { exports: {} }, DatePicker: {}, console: { log() {}, table() {} },
+    module: { exports: {} }, DatePicker: {}, NumberModal: {}, console: { log() {}, table() {} },
     require: () => require('../src/utils/apiTransport.cjs'),
     document: { querySelector: () => errorElement },
     axios: { patch(url, body) {

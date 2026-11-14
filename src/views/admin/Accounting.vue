@@ -14,6 +14,11 @@
     <p v-if="loading" role="status" class="mt-3">در حال دریافت گزارش…</p>
     <template v-if="report && !loading && !error">
       <div class="my-3">تعداد مشاوران {{ rows.length }} | مجموع کارکرد {{ money(report.totals.gross_earnings) }} | مجموع مانده {{ money(report.totals.balance) }}</div>
+      <div class="alert alert-info">
+        بدهی فعلی مشاوران این گزارش برای واریز {{ money(report.totals.current_payable) }} تومان
+        <div>سقف پرداخت این بازه با کنترل بدهی فعلی {{ money(report.totals.period_remaining_payable) }} تومان</div>
+        <small>بدهی فعلی شامل کل کارکرد و پرداخت‌های ثبت‌شده تا زمان دریافت گزارش است. مبلغ پرداخت در تاریخ آینده با کارکرد جدید تغییر می‌کند.</small>
+      </div>
       <section class="border rounded p-3 mb-3" aria-label="گزارش‌های مالی">
         <h2 class="h5">گزارش‌های مالی</h2>
         <label for="accounting-report-type">نوع گزارش</label>
@@ -41,7 +46,7 @@
           </table></div>
         </template>
       </section>
-      <div class="my-3">تعداد انتخاب {{ selected.length }} | جمع مانده مثبت انتخاب‌شده {{ money(selectedTotal) }}</div>
+      <div class="my-3">تعداد انتخاب {{ selected.length }} | سقف پرداخت این گزارش برای افراد انتخاب‌شده {{ money(selectedTotal) }} تومان</div>
       <section class="border rounded p-3 mb-3" aria-label="ثبت پرداخت واقعی">
         <h2 class="h5">تأیید واریز واقعی</h2>
         <div v-for="row in rows.filter(item => selected.includes(item.user_id))" :key="row.user_id" class="row mb-2">
@@ -145,7 +150,9 @@ export default {
         { key: 'opening_balance', label: 'مانده انتقالی', money: true },
         { key: 'payable', label: 'قابل پرداخت پیش از پرداخت دوره', money: true },
         { key: 'paid_in_period', label: 'پرداخت‌شده در دوره', money: true },
-        { key: 'balance', label: 'مانده قابل تسویه', money: true },
+        { key: 'balance', label: 'مانده در پایان بازه', money: true },
+        { key: 'current_payable', label: 'بدهی فعلی برای واریز', money: true },
+        { key: 'period_remaining_payable', label: 'سقف پرداخت بازه با کنترل بدهی فعلی', money: true },
         { key: 'settlement_status', label: 'وضعیت پرداخت' }
       ]
     }
@@ -168,7 +175,7 @@ export default {
         return comparison * direction
       })
     },
-    selectedTotal() { return this.rows.filter(row => this.selected.includes(row.user_id)).reduce((sum, row) => sum + Math.max(row.balance, 0), 0) }
+    selectedTotal() { return this.rows.filter(row => this.selected.includes(row.user_id)).reduce((sum, row) => sum + this.remainingPayable(row), 0) }
   },
   mounted() {
     this.$store.state.filter = false
@@ -181,10 +188,11 @@ export default {
       this.bankPreview = null
       this.bankError = ''
       if (!this.pendingConfirmation) this.settlementPreview = null
-      this.paymentAmounts = Object.fromEntries(this.selected.map(id => [id, this.paymentAmounts[id] || Math.max(this.rows.find(row => row.user_id === id).balance, 0)]))
+      this.paymentAmounts = Object.fromEntries(this.selected.map(id => [id, this.paymentAmounts[id] || this.remainingPayable(this.rows.find(row => row.user_id === id))]))
     } }
   },
   methods: {
+    remainingPayable(row) { return row.period_remaining_payable === undefined ? Math.max(row.balance, 0) : row.period_remaining_payable },
     sortColumn(key) {
       this.sortDirection = this.sortKey === key && this.sortDirection === 'asc' ? 'desc' : 'asc'
       this.sortKey = key

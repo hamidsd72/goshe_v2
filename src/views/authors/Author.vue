@@ -38,9 +38,11 @@
             <div class="form-group col-lg-6">
                 <label for="uid">کد پروانه کسب <small class="text-">(میتونی بعدا وارد کنی)</small></label>
                 <input type="text" class="form-control name" onpaste="return false;" placeholder="کد صنفی مشاور" v-model="uid" >
-                <div class="d-none d-lg-block mt-4">
-                    <label for="shaba">شماره کارت شبا <small class="text-">(میتونی بعدا وارد کنی)</small></label>
-                    <input type="text" class="form-control name" onpaste="return false;" placeholder="شماره کارت شبا جهت تصویه" v-model="shaba" >
+                <div class="mt-4">
+                    <label for="shaba">شماره شبا <small>(میتونی بعدا وارد کنی)</small></label>
+                    <input id="shaba" type="text" class="form-control text-left" dir="ltr" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="IR760140040004110176408212" :value="shaba" @input="updateShaba" :aria-invalid="!!shabaError" aria-describedby="shaba-help shaba-error">
+                    <small id="shaba-help" class="form-text text-muted">شماره شبا شامل IR و ۲۴ رقم است. ارقام فارسی به لاتین تبدیل می‌شوند.</small>
+                    <div id="shaba-error" v-if="shabaError" class="text-danger" role="alert">{{ shabaError }}</div>
                 </div>
             </div>
             <div class="form-group col-lg-6">
@@ -132,17 +134,31 @@
                 </div>
             </div>
 
+            <div class="col-12 text-right border rounded p-3 mt-3" dir="rtl">
+                <button type="button" class="btn btn-link p-0 mb-3" data-toggle="modal" data-target="#consultant-registration-terms" aria-haspopup="dialog">
+                    قوانین و مقررات ثبت نام مشاور
+                </button>
+                <div class="d-flex align-items-start">
+                    <input id="consultant-terms-accepted" type="checkbox" class="mt-1 ml-2" v-model="acceptedTerms" @change="termsError = ''" :aria-invalid="!!termsError" aria-describedby="consultant-terms-error">
+                    <label for="consultant-terms-accepted" class="mb-0">با ثبت نام در پلتفرم تمامی قوانین و مقررات را قبول دارم.</label>
+                </div>
+                <div id="consultant-terms-error" v-if="termsError" class="text-danger mt-2" role="alert">{{ termsError }}</div>
+            </div>
             <div class="col-auto"><button @click="this.level='second'" class="btn btn-info mt-3">مرحله قبلی</button></div>
-            <div class="col-auto"><button @click="doAuthor()" class="btn btn-info mt-3">ثبت درخواست</button></div>
+            <div class="col-auto"><button @click="doAuthor()" :disabled="!acceptedTerms" class="btn btn-info mt-3">ثبت درخواست</button></div>
         </div>
 
+        <ConsultantRegistrationTerms />
     </div>
 </template>
 
 <script>
 import axios from 'axios'
+import ConsultantRegistrationTerms from '@/components/ConsultantRegistrationTerms.vue'
+const { normalizeIranIban, isValidIranIban } = require('../../utils/iranIban.cjs')
 export default {
     name: 'AuthorPage',
+    components: { ConsultantRegistrationTerms },
     data() {    
         return {
             anime: false,
@@ -157,6 +173,9 @@ export default {
 
             uid: null,
             shaba: null,
+            shabaError: '',
+            acceptedTerms: false,
+            termsError: '',
             visit_type: 'b',
             call_price: 0,
             msg_price: 0,
@@ -183,6 +202,17 @@ export default {
         }
     },
     methods: {
+        updateShaba(event) {
+            this.shaba = normalizeIranIban(event.target.value)
+            event.target.value = this.shaba
+            this.shabaError = ''
+        },
+        validateShaba() {
+            this.shaba = normalizeIranIban(this.shaba)
+            this.shabaError = this.shaba && !isValidIranIban(this.shaba)
+                ? 'شماره شبای معتبر ایران را با IR و ۲۴ رقم وارد کنید.' : ''
+            return !this.shabaError
+        },
         setAvatar(event) {
             let file   = event.target.files[0]
             let custom = file.slice(0, file.size); 
@@ -229,7 +259,7 @@ export default {
             this.anime = false
         },
         is_valid_a() {
-            let access = true
+            let access = this.validateShaba()
             this.error_a = []
             if ( this.category.length == 0 ) {
                 this.error_a.push("* یک دسته بندی انتخاب کنید")
@@ -256,6 +286,15 @@ export default {
             }
         },
         doAuthor() {
+            if (!this.acceptedTerms) {
+                this.termsError = 'برای ثبت درخواست، قوانین و مقررات ثبت نام مشاور را مطالعه و قبول کنید.'
+                return
+            }
+            this.termsError = ''
+            if (!this.validateShaba()) {
+                this.second = false
+                return
+            }
             this.anime = true
             if ( !this.uid ) { this.uid = 123456789 }
             axios.get('/api/auth/users/me/')
@@ -263,7 +302,7 @@ export default {
                 axios.post("/createauthor/", {
                     userId: response.data.id,
                     uid: this.uid,
-                    shaba: this.shaba,
+                    shaba: this.shaba || null,
                     call_price: this.call_price,
                     msg_price: this.msg_price,
                     level: this.level,
