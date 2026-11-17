@@ -1,155 +1,102 @@
 <template>
-    <div class="visit text-dark container pt-lg-5">
-
-        <div v-if="alert" id="alert_msg" class="row mb-2 py-3 bg-success text-light">
-            <div class="col-2 col-lg-1 p-0">
-                <button class="close" style="float: unset !important;" @click="this.alert = !alert">&times;</button>
-            </div>
-            <div class="col p-0 text-center">
-                <h6 class="m-0 p-0">درخواست نوبت ثبت شد</h6>
-            </div>
-        </div>
-        
-        <div class="bg-white p-3 rounded border row">
-            <h4 class="col text-right">نوبت های ۷ روز آینده</h4>
-            <div class="col-auto">
-                <button class="btn btn-success" data-toggle="modal" data-target="#usersExamList">رزرو نوبت مشاوره</button>
-            </div>
-
-            <div class="col-12 pt-4">
-                <div class="row" v-if="items.length">
-                        
-                    <div v-for="t in items" :key="t.id" class="col-md-6 col-lg-4 col-xl-3 mb-3">
-                        <div class="card">
-                            <div class="card-header" :class="t.active ? 'text-success' : 'text-warning'">{{t.active ? 'تایید شده' : 'در انتظار تایید'}}</div>
-                            <div class="card-body p-1 p-lg-2" >{{t.jpublish}}</div>
-                        </div>
-                    </div>
-
-                </div>
-                <div v-else class="text-center text-danger h6">
-                    نوبت رزرو شده ای ندارد
-                </div>
-            </div>
-            
-            <!-- Modal -->
-            <div class="modal fade" id="usersExamList" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                <div class="modal-dialog mt-5">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel">رزرو نوبت</h5>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="p-2 col-lg-6 text-right">
-                                <label for="visitTime">زمان را انتخاب کنید</label>
-                                <date-picker type="datetime" v-model="visitTime" format="YYYY-MM-DD HH:mm" display-format="jYYYY-jMM-jDD"/>
-                            </div>
-                            <div class="p-2 col-lg-6 text-right" v-if="user">
-                                <label for="number">شماره را انتخاب کنید</label>
-                                <select v-model="callNumber" class="form-control">
-                                    <option :value="user.username" :key="user.username" >{{user.username}}</option>
-                                    <option v-for="number in numbers" :value="number.number" :key="number.number" >{{number.number}}</option>
-                                </select>
-                            </div>
-
-                            <div class="pt-3 row">
-                                <div class="col-auto">
-                                    <button type="button" class="btn btn-success" @click="getVisit()">ثبت شود</button>
-                                </div>
-                                <div class="col-auto">
-                                    <button type="button" class="btn btn-secondary" data-dismiss="modal" id="modalClose123">انصراف</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>
+  <div class="visit container pt-4 text-right text-dark" dir="rtl">
+    <div v-if="error" class="alert alert-danger" role="alert">{{ error }}</div>
+    <div v-if="success" class="alert alert-success" role="status">رزرو قطعی ثبت شد و مبلغ در اعتبار رزرو نگهداری شد.</div>
+    <form class="bg-white border rounded p-3" @submit.prevent="getVisit">
+      <h4>رزرو نوبت مشاوره</h4>
+      <p>رزرو از فردا تا ۱۴ روز آینده، بر اساس ساعت کاری مشاور و به وقت تهران است. در زمان رزرو با هر دو شماره تماس گرفته می‌شود.</p>
+      <label for="reservation-duration">مدت مشاوره</label>
+      <select id="reservation-duration" v-model.number="duration" class="form-control mb-3" :disabled="submitting" @change="loadSlots">
+        <option v-for="minutes in [10, 30, 60]" :key="minutes" :value="minutes">{{ minutes }} دقیقه</option>
+      </select>
+      <label for="reservation-number">شماره تماس شما</label>
+      <select id="reservation-number" v-model="callNumber" class="form-control mb-3" :disabled="submitting">
+        <option v-for="number in phoneNumbers" :key="number" :value="number">{{ number }}</option>
+      </select>
+      <p>شماره مشاور: <span dir="ltr">{{ consultantNumber }}</span></p>
+      <p>مبلغ: {{ toman(amountRial) }} تومان — این مبلغ هنگام ثبت از کیف پول کسر می‌شود.</p>
+      <label for="reservation-date">روز مشاوره</label>
+      <select id="reservation-date" v-model="day" class="form-control mb-3" :disabled="loading || submitting" @change="visitTime = ''">
+        <option value="">روز را انتخاب کنید</option>
+        <option v-for="date in days" :key="date" :value="date">{{ dateLabel(date + 'T12:00:00+03:30') }}</option>
+      </select>
+      <label for="reservation-time">ساعت آزاد</label>
+      <select id="reservation-time" v-model="visitTime" class="form-control mb-3" :disabled="loading || submitting || !day">
+        <option value="">ساعت را انتخاب کنید</option>
+        <option v-for="slot in daySlots" :key="slot.start" :value="slot.start">{{ timeLabel(slot.start) }} تا {{ timeLabel(slot.end) }}</option>
+      </select>
+      <p v-if="loading">در حال دریافت زمان‌های آزاد…</p>
+      <p v-else-if="!slots.length">برای این مدت، نوبت آزادی در ۱۴ روز آینده وجود ندارد.</p>
+      <p>در صورت لغو توسط مشاور، مبلغ کامل به کیف پول برمی‌گردد. اعتبار استفاده‌نشده تماس نیز پس از دریافت نتیجه تماس بازگردانده می‌شود.</p>
+      <button class="btn btn-success" :disabled="submitting || loading || !visitTime || !callNumber">{{ submitting ? 'در حال ثبت…' : 'ثبت قطعی و کسر از کیف پول' }}</button>
+    </form>
+  </div>
 </template>
-
 <script>
 import axios from 'axios'
-import DatePicker from 'vue3-persian-datetime-picker'
-
+const { dateLabel, timeLabel, toman, errorMessage, requestKey } = require('@/utils/reservations.cjs')
 export default {
-    name: 'visitIndex',
-    components: {
-        DatePicker,
+  name: 'visitIndex',
+  data() {
+    return { duration: 10, phoneNumbers: [], slots: [], day: '', visitTime: '', callNumber: '',
+      consultantNumber: '', amountRial: 0, loading: false, submitting: false, error: '', success: false,
+      key: requestKey(), slotRequest: 0 }
+  },
+  computed: {
+    days() { return [...new Set(this.slots.map(s => s.start.slice(0, 10)))] },
+    daySlots() { return this.slots.filter(s => s.start.slice(0, 10) === this.day) }
+  },
+  watch: {
+    visitTime() { this.key = requestKey() },
+    callNumber() { this.key = requestKey() },
+    duration() { this.key = requestKey() }
+  },
+  async mounted() {
+    try {
+      const { data: user } = await axios.get('/api/auth/users/me/')
+      this.callNumber = user.username
+      const numbers = [user.username]
+      let url = 'numbers/'
+      while (url) {
+        const { data } = await axios.get(url)
+        numbers.push(...(Array.isArray(data) ? data : data.results || []).map(n => n.number))
+        url = data.next || null
+      }
+      this.phoneNumbers = [...new Set(numbers)]
+      await this.loadSlots()
+    } catch (e) { this.error = errorMessage(e) }
+    finally { this.$store.state.runAnimation = false }
+  },
+  methods: {
+    dateLabel, timeLabel, toman,
+    async loadSlots() {
+      const request = ++this.slotRequest
+      this.loading = true; this.slots = []; this.day = ''; this.visitTime = ''
+      try {
+        const { data } = await axios.get('author-shift-list/?authorId=' + this.$route.params.id + '&duration=' + this.duration)
+        if (request !== this.slotRequest) return
+        this.slots = data.slots || []; this.amountRial = data.amount_rial
+        this.consultantNumber = data.consultant_number
+      } catch (e) { if (request === this.slotRequest) this.error = errorMessage(e) }
+      finally { if (request === this.slotRequest) this.loading = false }
     },
-    data() {
-        return {
-            user: null,
-            visitTime: null,
-            numbers: null,
-            items: {},
-            next: null,
-            previous: null,
-            callNumber: null,
-            alert: false,
-        }
-    },
-    mounted() {
-        axios.get('/api/auth/users/me/')
-        .then(response => {
-            this.user   = response.data
-            this.callNumber = response.data.username    
-            axios.get(`author-shift-list/?authorId=${this.$route.params.id}&myDate=7`)
-            .then(response => {
-                this.items      = response.data.results
-                this.next       = response.data.next
-                this.previous   = response.data.previous
-            })
-            .catch(e => console.log(e.response.data))
-
-            axios.get('numbers/')
-            .then(response => {
-                if (response.data.results.length) { this.numbers = response.data.results }
-            })
+    async getVisit() {
+      if (this.submitting || !this.visitTime || !this.callNumber) return
+      this.submitting = true; this.error = ''; this.success = false
+      try {
+        await axios.post('user-register-shift-using-author/', {
+          AuthorId: Number(this.$route.params.id), number: this.callNumber,
+          visitTime: this.visitTime, duration: this.duration, request_key: this.key,
+          quoted_amount_rial: this.amountRial
         })
-        .catch(e => console.log(e.response.data))
-        .finally(() => this.$store.state.runAnimation = false )
-
-    },
-    methods: {
-        getVisit() {
-            if (this.visitTime === null || this.callNumber === null) {
-                alert('ابتدا زمان و شماره تماس را وارد کنید')
-            } else {
-                document.querySelector('#modalClose123').click();
-                
-                this.alert  = false;
-                axios.get(`author/${this.$route.params.id}/`)
-                .then(response => {
-                    axios.post('user-register-shift-using-author/',{
-                        AuthorId:       this.$route.params.id,
-                        AuthorUserId:   response.data.userId.id,
-                        userId:         this.user.id,
-                        number:         this.callNumber,
-                        visitTime:      this.visitTime
-                    })
-                    .then(response => {
-                        if (response.status==201) {
-                            axios.get(`author-shift-list/?authorId=${this.$route.params.id}&myDate=7`)
-                            .then(response => {
-                                this.items      = response.data.results
-                                this.next       = response.data.next
-                                this.previous   = response.data.previous
-                                this.alert      = true;
-                            })
-                            .catch(e => console.log(e.response.data))
-                        }
-                    })
-                    .catch(e => console.log(e.response.data))
-                })
-                .catch(e => console.log(e.response.data))
-
-            }
-        },
-    },
+        this.success = true; this.key = requestKey()
+        await this.loadSlots()
+      } catch (e) {
+        this.error = errorMessage(e)
+        if (e.response && e.response.status === 409) await this.loadSlots()
+      } finally { this.submitting = false }
+    }
+  }
 }
 </script>
 
