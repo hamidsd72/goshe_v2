@@ -7,8 +7,8 @@
       <p v-if="loading">در حال دریافت…</p>
       <p v-else-if="!items.length">رزروی وجود ندارد.</p>
       <article v-for="item in items" :key="item.id" class="card my-3 p-3">
+        <p>نام کاربر: {{ customerName(item) }}</p>
         <p>{{ dateLabel(item.visitTime) }}، ساعت {{ timeLabel(item.visitTime) }} — {{ item.duration }} دقیقه</p>
-        <p>شماره کاربر: <span dir="ltr">{{ item.number }}</span></p>
         <p>{{ labels[item.status] || item.status }} — {{ toman(item.amount_rial) }} تومان</p>
         <button v-if="item.can_cancel" class="btn btn-outline-danger" :disabled="cancelling !== null" @click="selected = item">لغو رزرو و برگشت اعتبار</button>
       </article>
@@ -36,6 +36,9 @@ export default {
   },
   methods: {
     dateLabel, timeLabel, toman,
+    customerName(item) {
+      return [item.customer_first_name, item.customer_last_name].filter(Boolean).join(' ').trim() || 'نام کاربر ثبت نشده';
+    },
     async load(more = false) {
       this.loading = true
       try {

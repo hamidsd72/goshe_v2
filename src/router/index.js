@@ -14,6 +14,7 @@ import Logout             from '../views/auth/Logout.vue'
 import Dashboard          from '../views/users/Dashboard.vue'
 import Revenue            from '../views/users/Revenue.vue'
 import Author             from '../views/authors/Author.vue'
+import CompleteProfile    from '../views/authors/CompleteProfile.vue'
 import Connection         from '../views/users/Connection.vue'
 import ShowConnection     from '../views/users/ShowConnection.vue'
 import Notification       from '../views/users/Notification.vue'
@@ -38,6 +39,7 @@ import VisitExam          from '../views/exam/Visit.vue'
 import UsersExam          from '../views/exam/UsersExam.vue'
 import VisitIndex         from '../views/visit/Index.vue'
 import VisitShow          from '../views/visit/Show.vue'
+import MyReservations     from '../views/visit/MyReservations.vue'
 
 const routes = [
   {
@@ -139,6 +141,12 @@ const routes = [
     meta: { loginRequired: true }
   },
   {
+    path: '/complete-profile',
+    name: 'CompleteConsultantProfile',
+    component: CompleteProfile,
+    meta: { loginRequired: true }
+  },
+  {
     path: '/connection',
     name: 'Connection',
     component: Connection,
@@ -214,6 +222,12 @@ const routes = [
     path: '/users/exam/visit/:id/:slug/:userId',
     name: 'UsersExam',
     component: UsersExam,
+    meta: { loginRequired: true }
+  },
+  {
+    path: '/my-reservations',
+    name: 'MyReservations',
+    component: MyReservations,
     meta: { loginRequired: true }
   },
   {

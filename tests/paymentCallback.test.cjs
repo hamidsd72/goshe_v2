@@ -138,3 +138,25 @@ test('payment result route is public even when the login session has expired', (
   assert.match(route, /component: PaystarResult/)
   assert.doesNotMatch(route, /loginRequired/)
 })
+
+test('reservation return redirects only after server verification and records the matching order', async () => {
+  const key = '12345678-1234-4123-8123-123456789012'
+  const link = '/visits/7/name?reservation_payment=' + key
+  const source = fs.readFileSync(path.join(__dirname, '../src/views/PaystarResult.vue'), 'utf8')
+  const script = source.match(/<script>([\s\S]*?)<\/script>/)[1]
+    .replace(/^import .+$/gm, '').replace('export default', 'module.exports =')
+  let release, redirect
+  const stored = new Map()
+  const sandbox = {module: {exports: {}}, require: () => require('../src/utils/paymentCallback.cjs'),
+    sessionStorage: {setItem: (k,v) => stored.set(k,v)},
+    axios: {post: () => new Promise(resolve => {release = resolve})}}
+  vm.runInNewContext(script, sandbox)
+  const page = {...sandbox.module.exports.data(), $route: {query}, $store: {state: {}},
+    $router: {replace: async url => {redirect = url}}}
+  const pending = sandbox.module.exports.methods.verifyPayment.call(page)
+  assert.equal(redirect, undefined)
+  release({data: {status: 'success', order_id: 42, amount: 300000, authorLink: link}})
+  await pending
+  assert.equal(redirect, link)
+  assert.equal(stored.get('reservation-verified:' + key), '42')
+})

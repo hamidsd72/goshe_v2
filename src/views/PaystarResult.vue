@@ -67,6 +67,15 @@ export default {
         this.amount = result.amount
         this.trackingCode = result.tracking_code || ''
         this.authorLink = safeReturnPath(result.authorLink)
+        if (/^\/visits\/[^/?]+\/[^/?]+\?reservation_payment=[0-9a-f-]{36}$/.test(this.authorLink)) {
+          const key = this.authorLink.split('reservation_payment=')[1]
+          try {
+            sessionStorage.setItem('reservation-verified:' + key, String(result.order_id))
+            await this.$router.replace(this.authorLink)
+          } catch (navigationError) {
+            this.message = 'پرداخت تأیید شد و موجودی افزایش یافت؛ برای رزرو نوبت دکمه ادامه را بزنید.'
+          }
+        }
       } catch (error) {
         const response = error.response
         this.phase = 'failed'

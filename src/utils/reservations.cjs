@@ -4,6 +4,7 @@ function timeLabel(value) { return new Intl.DateTimeFormat('fa-IR', { timeZone: 
 function toman(rial) { return (Number(rial || 0) / 10).toLocaleString('fa-IR') }
 function errorMessage(error) {
   const data = error && error.response && error.response.data
+  if (data && typeof data.detail === 'string') return data.detail
   if (typeof data === 'string' && !data.includes('<')) return data
   if (Array.isArray(data)) return data.join(' ')
   if (data && typeof data === 'object') return Object.values(data).flat().join(' ')

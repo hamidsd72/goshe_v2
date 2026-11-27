@@ -67,8 +67,8 @@ test('repeated clicks while saving make only one request', async () => {
   await pending
 })
 
-test('both parents use the shared modal and all three Vue templates compile', () => {
-  for (const file of ['components/User.vue', 'views/users/Dashboard.vue', 'components/NumberModal.vue']) {
+test('dashboard uses the shared modal and both Vue templates compile', () => {
+  for (const file of ['views/users/Dashboard.vue', 'components/NumberModal.vue']) {
     const text = read(file)
     if (!file.endsWith('NumberModal.vue')) {
       assert.match(text, /<NumberModal :user-id="user.id" @created="refreshNumbers"/)

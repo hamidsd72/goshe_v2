@@ -12,42 +12,12 @@
         <p class="errors_list"></p>
     </div>
 
-    <div class="container">
-
-        <div v-if="doctor.length" class="alert alert-warning pt-0 pb-3 mb-0">
-            <a href="#" class="violet " data-toggle="modal" data-target="#duc">
-                {{checkName(user)}}
-                <br>
-                برای ارسال مدارک کلیک کنید
-            </a>
-            <div class="modal fade" id="duc">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                    
-                        <div class="modal-header"><h6 class="close modal-title ">ارسال مدارک تایید هویت</h6></div>
-                        
-                        <div class="modal-body">
-                            <div class="form-group mb-3">
-                                <label for="name">نوع مدرک ارسالی را انتخاب کن</label>
-                                <select class="form-control mb-2" id="view_type" v-model="documentTitle">
-                                    <option value="تصویر سلفی">تصویر سلفی</option>
-                                    <option value="کارت ملی">کارت ملی</option>
-                                    <option value="شناسنامه">شناسنامه</option>
-                                    <option value="پروانه کار">پروانه کار</option>
-                                </select>
-                            </div>
-                            <div class="custom-file mt4- mb-4">
-                                <input v-if="documentTitle" type="file" class="custom-file-input" accept="image/*" @change="sendDocuments($event)" >
-                                <label class="custom-file-label" for="customFile">برای انتخاب تصویر اینجا کلیک کنید</label>
-                            </div>
-                        </div>
-                        
-                        <div class="modal-footer"><button type="button" id="closeModalDuc" class="btn btn-secondary closeModal" data-dismiss="modal">انصراف</button></div>
-                        
-                    </div>
-                </div>
-            </div>
-        </div>
+    <p v-if="profileLoading" class="text-center">در حال دریافت مشخصات…</p>
+    <div v-if="profileLoadError" class="alert alert-danger" role="alert">
+        {{ profileLoadError }}
+        <button type="button" class="btn btn-info mr-2" @click="$router.go(0)">تلاش مجدد</button>
+    </div>
+    <div v-if="!profileLoading && !profileLoadError" class="container">
 
         <NumberModal :user-id="user.id" @created="refreshNumbers" />
 
@@ -64,6 +34,7 @@
                                 <div class="col-auto"><router-link to="/callLog" class="btn btn-block btn-info rounded">تماس ها </router-link></div>
                                 <div class="col-auto"> <router-link to="/notification" class="btn btn-block btn-info rounded">اعلانات</router-link></div>
                                 <div class="col-auto"><router-link to="/connection" class="btn btn-block btn-info rounded">مشاوران من</router-link></div>
+                                <div class="col-auto"><router-link to="/my-reservations" class="btn btn-block btn-info rounded">نوبت‌های رزروشده من</router-link></div>
                                 <div class="col-auto"> <router-link v-if="doctor[0]" :to="`/visits/show/${$store.state.doctor}`" class="btn btn-block btn-info rounded">درخواست نوبت 
                                     {{ usersVisits > 0 ? usersVisits : '' }}</router-link></div>
                                 <div class="col-auto"><router-link v-if="doctor[0]" :to="`/exam/${$store.state.doctor}`" class="btn btn-block btn-info rounded">آزمون ها</router-link></div>
@@ -89,7 +60,15 @@
                                     <input v-if="imageAvatar" type="file" accept="image/*" @change="setAvatar($event)" >
                                 </div>
 
+                                <button v-if="doctor[0]" type="button" class="btn btn-block rounded mt-3"
+                                    :class="doctor[0].services ? 'btn-success' : 'btn-danger'"
+                                    :disabled="servicesSaving" :aria-busy="servicesSaving" @click="toggleServices">
+                                    {{ doctor[0].services ? 'آنلاین هستم' : 'آفلاین هستم' }}
+                                </button>
+                                <p v-if="servicesError" class="alert alert-danger mt-2" role="alert">{{ servicesError }}</p>
+
                                 <button data-toggle="modal" data-target="#numberModal" class="btn btn-light btn-block my-3 rounded text-dark">افزودن شماره</button>
+                                <router-link to="/my-reservations" class="btn btn-light btn-block my-3 rounded text-dark d-lg-none">نوبت‌های رزروشده من</router-link>
 
                                 <button type="button" class="btn btn-block mb-3 rounded text-dark" :class="edit ? 'btn-success' : 'btn-light'" @click="edit=!edit">ویرایش اطلاعات</button>
 
@@ -281,7 +260,7 @@
                                 <div v-if="is_doctor" class="row">
                                     <div class="form-group col-2">
                                         <label for="services">سرویس</label>
-                                        <input type="checkbox" class="form-control mt-2" id="services" v-model="doctor[0].services">
+                                        <input type="checkbox" class="form-control mt-2" id="services" v-model="doctor[0].services" :disabled="servicesSaving">
                                     </div>
                                     <div class="form-group col-10">
                                         <label for="old">بایوگرافی</label>
@@ -392,7 +371,7 @@
                                 <hr>  
                             </div>
     
-                            <button @click="doEdit" class="btn btn-warning rounded" >ویرایش اطلاعات</button>
+                            <button @click="doEdit" class="btn btn-warning rounded" :disabled="servicesSaving">ویرایش اطلاعات</button>
                         </div>
                     </div>
                 </div>
@@ -407,32 +386,32 @@
 <script>
 import axios from 'axios'
 const { paginatedResults } = require('@/utils/apiTransport.cjs')
+const { missingProfileFields } = require('@/utils/consultantProfile.cjs')
 import DatePicker from 'vue3-persian-datetime-picker'
 import NumberModal from '@/components/NumberModal.vue'
-// import User from '@/components/User.vue'
 
 export default {
   name: 'DashboardPage',
   components: {
     DatePicker,
     NumberModal
-    // User,
   }, 
   data () {
     return { 
       numbers: null,
       numbersLoadError: '',
+      profileLoading: true,
+      profileLoadError: '',
       anime: false,
 
-      documentTitle: '',
-      documentImage: '',
-      imgDuc: '',
       edit: false,
       imageAvatar: true,
 
       user: {},
       amount: '',
-      doctor: {},
+      doctor: [],
+      servicesSaving: false,
+      servicesError: '',
       category: {},
       is_doctor: false,
       msgNotSee: 0,
@@ -457,7 +436,7 @@ export default {
   mounted() {
     this.$store.state.filter = false
     
-    axios.get('/api/auth/users/me/')
+    return axios.get('/api/auth/users/me/')
         .then(response => {
             axios.get('numbers/')
                 .then(response => { this.numbers = paginatedResults(response) })
@@ -476,20 +455,24 @@ export default {
                     this.amount = response.data.amount
                 })
 
-            axios.get(`/my-user/${response.data.id}/`)
+            return axios.get(`/my-user/${response.data.id}/`)
                 .then(response => { 
                     this.user = response.data
                     if (response.data.first_name.length && response.data.last_name.length) {
                         localStorage.setItem("username", response.data.first_name+' '+response.data.last_name)
                         this.$store.state.username = response.data.first_name+' '+response.data.last_name
                     }
-                    axios.get(`/userauthor/?userId=${response.data.id}`)
+                    return axios.get(`/userauthor/?userId=${response.data.id}`)
                         .then(response => {
                             if (response.data.results.length) {
                                 this.is_doctor = true
                                 localStorage.setItem("doctor", response.data.results[0].id)
                                 this.$store.state.doctor = response.data.results[0].id
                                 this.doctor = response.data.results
+                                if (missingProfileFields(this.user).length) {
+                                    this.$router.replace('/complete-profile')
+                                    return
+                                }
                     
                                 this.onedayfirst = response.data.results[0].oneDay.substr(0,5)
                                 this.onedaylast = response.data.results[0].oneDay.substr(6,5)
@@ -513,14 +496,36 @@ export default {
                 })
         })
         .catch(e => {
-            console.table(e.response.data)
-            this.$store.commit("logout")
-            this.$router.push("/login")
+            this.profileLoadError = 'دریافت مشخصات ناموفق بود. دوباره تلاش کنید.'
+            if (e.response && e.response.status === 401) {
+                this.$store.commit("logout")
+                this.$router.push("/login")
+            }
         })
-        .finally(() => this.$store.state.runAnimation = false )
+        .finally(() => {
+            this.profileLoading = false
+            this.$store.state.runAnimation = false
+        })
 
   },
   methods: {  
+    async toggleServices() {
+        const doctor = this.doctor[0]
+        if (!doctor || !this.user.id || this.servicesSaving) return
+        const services = !doctor.services
+        if (!window.confirm(`وضعیت نمایش ${services ? 'فعال' : 'غیرفعال'} میشود`)) return
+        this.servicesSaving = true
+        this.servicesError = ''
+        try {
+            const { data } = await axios.patch(`/createauthor/${this.user.id}/`, { services })
+            if (!data || typeof data.services !== 'boolean') throw new Error('Invalid service status')
+            doctor.services = data.services
+        } catch (error) {
+            this.servicesError = 'تغییر وضعیت نمایش ناموفق بود؛ دوباره تلاش کنید.'
+        } finally {
+            this.servicesSaving = false
+        }
+    },
     doEdit() {
         this.anime = true
         axios.patch(`/my-user/${this.user.id}/`, {
@@ -617,52 +622,6 @@ export default {
         })
         .catch(e => {console.table(e.response.status, e.response.data), alert('مشگل در ارسال اطلاعات کاربر')})
         .finally(() => this.$store.state.runAnimation = false )
-    },
-    sendDocuments(event) {
-        document.querySelectorAll('.closeModal').forEach(modal => {
-            modal.click()
-        });
-        this.anime = true
-        if (this.documentTitle && event) {
-            var currentdate = new Date(); 
-            var datetime = currentdate.getFullYear()
-            +''+currentdate.getMonth()
-            +''+currentdate.getDay()
-            +''+currentdate.getHours()
-            +''+currentdate.getMinutes()
-            +''+currentdate.getSeconds()
-
-            let file   = event.target.files[0]
-            let custom = file.slice(0, file.size);
-            this.documentImage = new File([custom], `${this.user.id}-${this.documentTitle}-${datetime}-${file.name}`);
-            const fd = new FormData();
-            fd.append('userId', this.user.id) 
-            fd.append('title', this.documentTitle) 
-            fd.append('baner', this.documentImage, this.documentImage.name) 
-            
-            axios.post(`document/`,fd)
-                .then(response => {
-                    console.table(response)
-                    this.anime = ''
-                    alert('مدارک با موفقیت ارسال شد')
-                })
-                .catch(e => {console.table(e.response.status, e.response.data), alert('مشگل در ارسال اطلاعات کاربر')})
-        }
-    },
-    checkName(user) {
-        let notification = []
-        if (!user.first_name) { notification.push(' نام ') }
-        if (!user.last_name) { notification.push(' فامیلی ') }
-        if (!user.birthDay) { notification.push(' تاریخ تولد ') }
-        if (!user.codeMelly) { notification.push(' کدملی ') }
-        if (!user.province) { notification.push(' استان ') }
-        if (!user.city) { notification.push(' شهر ') }
-        if (!user.address) { notification.push(' آدرس ') }
-
-        if (notification.length > 0) {
-            return `ابتدا اطلاعات خود مثل ${String(notification)} کامل کنید`
-        }
-    
     },
     formatMoney(number) {
         let money = (number / 10).toLocaleString('en-US', { style: 'currency', currency: 'USD' });

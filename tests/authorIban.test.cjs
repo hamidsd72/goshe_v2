@@ -1,31 +1,8 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const fs = require('node:fs')
-const path = require('node:path')
-const vm = require('node:vm')
+const { fixture } = require('./helpers/authorFixture.cjs')
 const { normalizeIranIban, isValidIranIban } = require('../src/utils/iranIban.cjs')
 const valid = 'IR760140040004110176408212'
-
-function fixture() {
-  const calls = []
-  const source = fs.readFileSync(path.join(__dirname, '../src/views/authors/Author.vue'), 'utf8')
-  const script = source.match(/<script>([\s\S]*?)<\/script>/)[1]
-    .replace(/^import .+$/gm, '').replace('export default', 'module.exports =')
-  const sandbox = {
-    ConsultantRegistrationTerms: {},
-    module: { exports: {} }, require: () => require('../src/utils/iranIban.cjs'),
-    axios: {
-      get: url => { calls.push({ url }); return Promise.resolve({ data: { id: 1 } }) },
-      post: (url, body) => { calls.push({ url, body }); return Promise.resolve({ data: {} }) }
-    },
-    console: { log() {} }, alert() {}
-  }
-  vm.runInNewContext(script, sandbox)
-  const component = sandbox.module.exports
-  const page = { ...component.data(), $router: { push() {} } }
-  Object.entries(component.methods).forEach(([name, method]) => { page[name] = method.bind(page) })
-  return { page, calls }
-}
 
 test('normalizes Persian and Arabic digits, spaces, prefix case and clipboard direction marks', () => {
   assert.equal(normalizeIranIban(' ir۷۶ ۰۱۴۰۰۴۰۰۰۴۱۱۰۱۷۶۴۰۸۲۱۲ '), valid)

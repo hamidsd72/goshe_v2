@@ -2,31 +2,11 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
-const vm = require('node:vm')
+const { fixture } = require('./helpers/authorFixture.cjs')
 const { parse, compileTemplate } = require('@vue/compiler-sfc')
 
 const pageSource = fs.readFileSync(path.join(__dirname, '../src/views/authors/Author.vue'), 'utf8')
 const termsSource = fs.readFileSync(path.join(__dirname, '../src/components/ConsultantRegistrationTerms.vue'), 'utf8')
-
-function fixture() {
-  const calls = []
-  const script = pageSource.match(/<script>([\s\S]*?)<\/script>/)[1]
-    .replace(/^import .+$/gm, '').replace('export default', 'module.exports =')
-  const sandbox = {
-    module: { exports: {} }, ConsultantRegistrationTerms: {},
-    require: () => require('../src/utils/iranIban.cjs'),
-    axios: {
-      get(url) { calls.push({ method: 'get', url }); return Promise.resolve({ data: { id: 7 } }) },
-      post(url, body) { calls.push({ method: 'post', url, body }); return Promise.resolve({ data: {} }) },
-    },
-    alert() {}, console: { log() {} },
-  }
-  vm.runInNewContext(script, sandbox)
-  const component = sandbox.module.exports
-  const page = { ...component.data(), $router: { push() {} } }
-  Object.entries(component.methods).forEach(([name, method]) => { page[name] = method.bind(page) })
-  return { page, calls }
-}
 
 test('terms start unchecked and submission without consent makes no API calls', () => {
   const { page, calls } = fixture()
@@ -75,7 +55,7 @@ test('terms opener and checkbox are independent, accessible and linked to the mo
   assert.match(pageSource, /type="button"[^>]*data-toggle="modal"[^>]*data-target="#consultant-registration-terms"/)
   assert.match(pageSource, /type="checkbox"[^>]*v-model="acceptedTerms"/)
   assert.match(pageSource, /label for="consultant-terms-accepted"/)
-  assert.match(pageSource, /:disabled="!acceptedTerms"/)
+  assert.match(pageSource, /:disabled="!acceptedTerms \|\| anime \|\| loading"/)
   assert.match(pageSource, /<ConsultantRegistrationTerms\s*\/>/)
   assert.match(termsSource, /id="consultant-registration-terms"[^>]*role="dialog"/)
   assert.match(termsSource, /modal-dialog-scrollable/)
