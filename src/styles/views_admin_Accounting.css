@@ -1,0 +1,71 @@
+
+.table th.accounting-sort-header[data-v-data-m-696e672e767565] {
+  padding: 0;
+  vertical-align: middle;
+  background: #f7f7fa;
+}
+.accounting-sort-button[data-v-data-m-696e672e767565] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.75rem;
+  border: 0;
+  background: transparent;
+  color: #343a40;
+  font: inherit;
+  font-weight: 600;
+  text-align: right;
+  cursor: pointer;
+}
+.accounting-sort-button[data-v-data-m-696e672e767565]:hover,
+.accounting-sort-button.is-active[data-v-data-m-696e672e767565] {
+  background: #eee6f5;
+  color: #3c0b64;
+}
+.accounting-sort-button[data-v-data-m-696e672e767565]:focus-visible {
+  outline: 2px solid #754699;
+  outline-offset: -3px;
+}
+.accounting-sort-arrows[data-v-data-m-696e672e767565] {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 4px;
+}
+.accounting-sort-arrow[data-v-data-m-696e672e767565] {
+  width: 0;
+  height: 0;
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
+}
+.accounting-sort-arrow.is-up[data-v-data-m-696e672e767565] {
+  border-bottom: 5px solid #adb5bd;
+}
+.accounting-sort-arrow.is-down[data-v-data-m-696e672e767565] {
+  border-top: 5px solid #adb5bd;
+}
+.accounting-sort-arrow.is-up.is-active[data-v-data-m-696e672e767565] {
+  border-bottom-color: #3c0b64;
+}
+.accounting-sort-arrow.is-down.is-active[data-v-data-m-696e672e767565] {
+  border-top-color: #3c0b64;
+}
+
+/* App.vue's legacy loader styles target every td; restore real table cells here. */
+.table td[data-v-data-m-696e672e767565] {
+  display: table-cell;
+  position: static;
+  top: auto;
+  left: auto;
+  width: auto;
+  height: auto;
+  transform: none;
+  animation: none;
+}
+.table td[data-v-data-m-696e672e767565]::before {
+  display: none;
+  content: none;
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "react",
+    "typescript",
+    "oxc"
+  ],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/views/**/*.jsx",
+        "src/components/*.jsx",
+        "src/App.jsx"
+      ],
+      "rules": {
+        "react/immutability": "off",
+        "react/only-export-components": "off"
+      }
+    },
+    {
+      "files": [
+        "src/migration/runtime.jsx"
+      ],
+      "rules": {
+        "react/refs": "off",
+        "react/only-export-components": "off"
+      }
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+[
+  {
+    "source": "App.vue",
+    "target": "App.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "components/Categury.vue",
+    "target": "components/Categury.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "components/ConsultantRegistrationTerms.vue",
+    "target": "components/ConsultantRegistrationTerms.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "components/HeadMessage.vue",
+    "target": "components/HeadMessage.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "components/HelloWorld.vue",
+    "target": "components/HelloWorld.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "components/HomeSlider.vue",
+    "target": "components/HomeSlider.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "components/Logs.vue",
+    "target": "components/Logs.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "components/Messsage.vue",
+    "target": "components/Messsage.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "components/Navbar.vue",
+    "target": "components/Navbar.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "components/NumberModal.vue",
+    "target": "components/NumberModal.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "components/Post.vue",
+    "target": "components/Post.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "components/Profile.vue",
+    "target": "components/Profile.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "components/ShowCategory.vue",
+    "target": "components/ShowCategory.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "components/Star.vue",
+    "target": "components/Star.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "components/Tafahom.vue",
+    "target": "components/Tafahom.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/About.vue",
+    "target": "views/About.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/App.vue",
+    "target": "views/App.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/Callback.vue",
+    "target": "views/Callback.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/Categury.vue",
+    "target": "views/Categury.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/Home.vue",
+    "target": "views/Home.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/PaystarResult.vue",
+    "target": "views/PaystarResult.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/Provision.vue",
+    "target": "views/Provision.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/Pwa.vue",
+    "target": "views/Pwa.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/Questions.vue",
+    "target": "views/Questions.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/ShowCategury.vue",
+    "target": "views/ShowCategury.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/Ticket.vue",
+    "target": "views/Ticket.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/admin/Accounting.vue",
+    "target": "views/admin/Accounting.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/admin/AuthorDetail.vue",
+    "target": "views/admin/AuthorDetail.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/admin/Index.vue",
+    "target": "views/admin/Index.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/admin/UserDetail.vue",
+    "target": "views/admin/UserDetail.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/auth/Login.vue",
+    "target": "views/auth/Login.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/auth/Logout.vue",
+    "target": "views/auth/Logout.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/auth/Register.vue",
+    "target": "views/auth/Register.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/authors/Author.vue",
+    "target": "views/authors/Author.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/authors/CompleteProfile.vue",
+    "target": "views/authors/CompleteProfile.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/exam/Create.vue",
+    "target": "views/exam/Create.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/exam/Index.vue",
+    "target": "views/exam/Index.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/exam/Show.vue",
+    "target": "views/exam/Show.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/exam/UsersExam.vue",
+    "target": "views/exam/UsersExam.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/exam/Visit.vue",
+    "target": "views/exam/Visit.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/posts/Add.vue",
+    "target": "views/posts/Add.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/posts/Blog.vue",
+    "target": "views/posts/Blog.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/posts/CreatePost.vue",
+    "target": "views/posts/CreatePost.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/posts/ShowBlog.vue",
+    "target": "views/posts/ShowBlog.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/users/CallLog.vue",
+    "target": "views/users/CallLog.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/users/Connection.vue",
+    "target": "views/users/Connection.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/users/Dashboard.vue",
+    "target": "views/users/Dashboard.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/users/Notification.vue",
+    "target": "views/users/Notification.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/users/Profile.vue",
+    "target": "views/users/Profile.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/users/Revenue.vue",
+    "target": "views/users/Revenue.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/users/ShowConnection.vue",
+    "target": "views/users/ShowConnection.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/users/Transaction.vue",
+    "target": "views/users/Transaction.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/users/TransactionCreate.vue",
+    "target": "views/users/TransactionCreate.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/visit/Index.vue",
+    "target": "views/visit/Index.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/visit/MyReservations.vue",
+    "target": "views/visit/MyReservations.jsx",
+    "parseWarnings": []
+  },
+  {
+    "source": "views/visit/Show.vue",
+    "target": "views/visit/Show.jsx",
+    "parseWarnings": []
+  }
+]

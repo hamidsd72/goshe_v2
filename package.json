@@ -1,57 +1,49 @@
 {
-  "name": "gosheshenava_front",
-  "version": "0.1.0",
+  "name": "goshe-v2-newfront",
   "private": true,
+  "version": "0.0.0",
+  "type": "module",
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint",
-    "test:unit": "node --test tests/*.test.cjs"
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "migrate:legacy": "node scripts/migrate.mjs"
   },
   "dependencies": {
-    "@fortawesome/fontawesome-svg-core": "^6.3.0",
-    "@fortawesome/free-brands-svg-icons": "^6.3.0",
-    "@fortawesome/free-regular-svg-icons": "^6.3.0",
-    "@fortawesome/free-solid-svg-icons": "^6.3.0",
-    "@fortawesome/vue-fontawesome": "^3.0.0-5",
-    "axios": "0.21.4",
-    "bootstrap": "4.6.0",
-    "core-js": "^3.8.3",
-    "jquery": "3.6.0",
-    "popper.js": "1.16.1",
-    "vue": "^3.2.13",
-    "vue-router": "4.0.0",
-    "vue3-carousel": "0.1.35",
-    "vue3-persian-datetime-picker": "1.2.0",
-    "vuex": "4.0.0"
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "@fortawesome/free-regular-svg-icons": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@fortawesome/react-fontawesome": "^3.5.0",
+    "axios": "^1.21.1",
+    "bootstrap": "^5.3.9",
+    "jquery": "3.8.0",
+    "popper.js": "^1.16.1",
+    "react": "^19.3.1",
+    "react-date-object": "^2.1.9",
+    "react-dom": "^19.3.1",
+    "react-multi-date-picker": "^4.5.2"
   },
   "devDependencies": {
-    "@babel/core": "^7.12.16",
-    "@babel/eslint-parser": "^7.12.16",
-    "@vue/cli-plugin-babel": "~5.0.0",
-    "@vue/cli-plugin-eslint": "~5.0.0",
-    "@vue/cli-service": "~5.0.0",
-    "eslint": "^7.32.0",
-    "eslint-plugin-vue": "^8.0.3"
-  },
-  "eslintConfig": {
-    "root": true,
-    "env": {
-      "node": true
-    },
-    "extends": [
-      "plugin:vue/vue3-essential",
-      "eslint:recommended"
-    ],
-    "parserOptions": {
-      "parser": "@babel/eslint-parser"
-    },
-    "rules": {}
-  },
-  "browserslist": [
-    "> 1%",
-    "last 2 versions",
-    "not dead",
-    "not ie 11"
-  ]
+    "@babel/generator": "^8.1.4",
+    "@babel/parser": "^8.1.3",
+    "@babel/traverse": "^8.1.4",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/jquery": "^4.0.1",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vue/compiler-dom": "^3.5.46",
+    "@vue/compiler-sfc": "^3.5.46",
+    "jsdom": "^29.1.1",
+    "oxlint": "^1.94.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
 }

@@ -1,0 +1,24 @@
+
+.navigation {
+    background-color: #3c0b64;
+}
+.head {
+    font-weight: bold;
+    text-align: right;
+    margin-top: 5%;
+}
+.body {
+    margin-bottom: 2%;
+}
+.title {
+    padding: 3%;
+    font-weight: bold;
+}
+.content {
+    margin-top: 1%;
+    text-align: justify;
+    text-align-last: right;
+}
+.line-h {
+    line-height: 1.9;
+}
