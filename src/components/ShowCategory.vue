@@ -90,7 +90,7 @@ export default {
     category: {},
   },
   mounted() {
-    axios.post('countcomment/', { authorId: this.item.id } ).then(response => this.counter = response.data).catch(e => (e.response.data) )
+    axios.post('countcomment/', { authorId: this.item.userId.id } ).then(response => this.counter = response.data).catch(e => (e.response.data) )
   },
   methods: {
     checkTime() {

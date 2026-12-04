@@ -38,8 +38,8 @@
                     </div>
                     <div class="col-12">
                         <div class="row mt-1">
-                            <div class="col text-left"><button @click="sendMsg('71212')" class="btn btn-danger mt-3 mb-2">پیام عدم تایید</button></div>
-                            <div class="col text-center"><button @click="sendMsg('71211')" class="btn btn-success mt-3 mb-2">پیام تایید</button></div>
+                            <div class="col text-left"><button @click="sendMsg('602431')" class="btn btn-danger mt-3 mb-2">پیام عدم تایید</button></div>
+                            <div class="col text-center"><button @click="sendMsg('602428')" class="btn btn-success mt-3 mb-2">پیام تایید</button></div>
                             <div class="col"><button @click="update()" class="btn btn-info mt-3 mb-2">ویرایش مشاور</button></div>
                         </div>
                     </div>
@@ -214,7 +214,10 @@ export default {
             .catch(e => {console.log(e.response.status, e.response.data), alert('مشگل در ارسال اطلاعات تخصص کاربر')})
         },
         sendMsg(bodyId) {
-            axios.post('SendAdminMsgToUser/' , { bodyId: bodyId,username: this.item.userId.username,param: "" })
+            const user = this.item.userId
+            const fullName = [user.first_name, user.last_name]
+                .map(name => (name || '').trim()).filter(Boolean).join(' ')
+            axios.post('SendAdminMsgToUser/' , { bodyId: bodyId,username: user.username,param: fullName })
             .then(response => alert( response.data.msg,response.data.errors ) )
             .catch(e => console.table(e.response.data))
         },
