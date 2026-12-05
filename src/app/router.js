@@ -1,6 +1,8 @@
 import { store } from './store'
 let records = []
 let current
+let resolveRedirect
+let pendingNavigation
 const subscribers = new Set()
 export function matchRoute(pathname, definitions = records) {
   const candidates = definitions.flatMap(r => [r.path, ...[r.alias].flat().filter(Boolean)].map(pattern => ({r, pattern})))
@@ -29,7 +31,43 @@ export function refreshRoute() {
   current = {...record, path:url.pathname, fullPath:url.pathname+url.search+url.hash, query:Object.fromEntries(url.searchParams), hash:url.hash}
   subscribers.forEach(fn => fn())
 }
-export function configureRouter(definitions) { records = definitions; refreshRoute() }
+function redirectTarget(url, destination) {
+  if (typeof destination !== 'string' || !destination.startsWith('/') ||
+      destination.startsWith('//') || /[\\?#\x00-\x20\x7f]/.test(destination)) return url
+  const target = new URL(destination, url.origin)
+  if (target.origin !== url.origin || target.pathname.startsWith('//') || target.pathname === url.pathname) return url
+  return target
+}
+
+async function resolveNavigation(url, historyMethod) {
+  pendingNavigation?.abort()
+  pendingNavigation = null
+
+  let target = url
+  if (resolveRedirect) {
+    const controller = new AbortController()
+    pendingNavigation = controller
+    try {
+      target = redirectTarget(url, await resolveRedirect(url.pathname, controller.signal))
+    } catch {
+      // The original page can still open when the lookup fails.
+    }
+    if (controller.signal.aborted) return
+    pendingNavigation = null
+  }
+
+  if (historyMethod || target !== url) {
+    history[historyMethod || 'replaceState'](null, '', target)
+  }
+  refreshRoute()
+}
+
+/** @param {((path: string, signal: AbortSignal) => Promise<string | null>) | null} lookup */
+export function configureRouter(definitions, lookup = null) {
+  records = definitions
+  resolveRedirect = lookup
+  return resolveNavigation(new URL(window.location.href))
+}
 export function routeHref(to) {
   if (typeof to === 'string') return to
   let path = to.path
@@ -47,9 +85,7 @@ function navigate(to, replace = false) {
   const target = routeHref(to)
   const url = new URL(target, window.location.origin)
   if (url.origin !== window.location.origin || !['http:', 'https:'].includes(url.protocol)) return Promise.reject(Error('Invalid internal route'))
-  history[replace ? 'replaceState' : 'pushState'](null, '', url.pathname+url.search+url.hash)
-  refreshRoute()
-  return Promise.resolve()
+  return resolveNavigation(url, replace ? 'replaceState' : 'pushState')
 }
 export const router = {
   push: to => navigate(to), replace: to => navigate(to, true),
@@ -57,5 +93,9 @@ export const router = {
   subscribe(fn) { subscribers.add(fn); return () => subscribers.delete(fn) },
   snapshot() { return current },
 }
-window.addEventListener('popstate', refreshRoute)
-window.addEventListener('storage', event => { if (event.key === 'token') { store.commit('onStarted'); refreshRoute() } })
+window.addEventListener('popstate', () => resolveNavigation(new URL(window.location.href)))
+window.addEventListener('storage', event => {
+  if (event.key !== 'token') return
+  store.commit('onStarted')
+  if (!pendingNavigation) refreshRoute()
+})
