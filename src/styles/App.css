@@ -99,9 +99,6 @@ select.form-control:not([size]):not([multiple]) {
 .border-none {
     border: none !important;
 }
-.NavbarTop img.logo{
-    height: 52px;
-}
 .CateguryComponent img {
     max-height: 50px;
     width: auto;

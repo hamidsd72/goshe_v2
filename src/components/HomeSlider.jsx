@@ -7,7 +7,7 @@ const options = {
     img: {
       type: String,
       required: false,
-      default: asset('@/assets/logo.png')
+      default: 'logo.png'
     }
   }
 };

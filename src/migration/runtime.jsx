@@ -7,13 +7,8 @@ import DatePicker from './DatePicker'
 import { findIconDefinition } from '@/app/icons'
 import { migrateBootstrapProps } from './bootstrap5'
 
-const assets = import.meta.glob('../assets/*', { eager:true, query:'?url', import:'default' })
 export function asset(name) {
-  const key = name.replace(/^@\/assets\//, '../assets/')
-  const nested = name.replace(/^@\/assets\//, '')
-  if (Object.values(assets).includes(nested)) return nested
-  if (!(key in assets)) throw Error('Missing asset: ' + name)
-  return assets[key]
+  return import.meta.env.BUCKET_URL_ASSETS + name.replace(/^@\/assets\//, '')
 }
 export function classes(value) {
   if (!value) return ''
