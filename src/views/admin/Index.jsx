@@ -194,11 +194,11 @@ const options = {
       });
     },
     toAuthor(userId) {
+      const userPath = `/admin/user/${userId}`;
       axios.get(`userauthor/?userId=${userId}`).then(response => {
-        if (response.data.results.length) {
-          this.$router.push(`/admin/user-author/${response.data.results[0].id}`);
-        }
-      });
+        const authorId = response.data.results?.[0]?.id;
+        this.$router.push(authorId == null ? userPath : `/admin/user-author/${authorId}`);
+      }, () => this.$router.push(userPath));
     }
   }
 };

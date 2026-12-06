@@ -15,6 +15,7 @@ import MyReservations from '@/views/visit/MyReservations'
 import NumberModal from '@/components/NumberModal'
 import Navbar from '@/components/Navbar'
 import Accounting from '@/views/admin/Accounting'
+import AdminIndex from '@/views/admin/Index'
 import { options as accountingOptions } from '@/views/admin/Accounting'
 import { options as consultantOptions } from '@/views/authors/Author'
 import { options as completionOptions } from '@/views/authors/CompleteProfile'
@@ -230,6 +231,35 @@ test('exam creation keeps multipart fields and redirects to the created exam', a
   expect(call[1].get('authorId')).toBe('2')
   expect(router.snapshot().path).toContain('/exam/10/')
 })
+test('each admin ticket opens the profile of its own user, including non-consultants', async () => {
+  navigate('/admin')
+  axios.get.mockImplementation(async url => {
+    if (url === '/api/auth/users/me/') return response({ id: 1 })
+    if (url === 'amount-user/1/') return response({ is_superuser: true })
+    if (url === 'admin-view-ticket/') return response({ results: [
+      { id: 10, subject: 'تیکت اول', userId: 20 },
+      { id: 11, subject: 'تیکت دوم', userId: 21 },
+      { id: 12, subject: 'تیکت سوم', userId: 22 },
+    ] })
+    if (url === 'userauthor/?userId=22') return response({ results: [{ id: 80 }] })
+    return response({ results: [] })
+  })
+  render(<AdminIndex />)
+  await flush()
+  fireEvent.click(screen.getByRole('button', { name: /مدیریت تیکت/ }))
+  await flush()
+  for (const [subject, userId, path] of [
+    ['تیکت اول', 20, '/admin/user/20'],
+    ['تیکت دوم', 21, '/admin/user/21'],
+    ['تیکت سوم', 22, '/admin/user-author/80'],
+  ]) {
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(subject) }))
+    await flush()
+    expect(axios.get).toHaveBeenCalledWith(`userauthor/?userId=${userId}`)
+    expect(router.snapshot().path).toBe(path)
+  }
+})
+
 test('support ticket rejects incomplete content without sending a request', async () => {
   const p = probe(ticketOptions); await flush()
   await act(async () => p.ctx.send()); await flush()
