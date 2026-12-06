@@ -123,7 +123,7 @@ const options = {
           if (response.data.error) {
             void 0;
           } else {
-            this.results = response.data;
+            this.results = response.data.filter(item => item?.userId?.id != null);
           }
         }).catch(e => {
           void 0;
@@ -311,13 +311,13 @@ export default function Page(props) {
     "className": "col-lg p-0"
   }, false, element("div", {
     "className": "ShowCateguryBox rounded my-lg-1"
-  }, false, list(ctx.items, item => element("div", {
+  }, false, list(ctx.items, item => item?.userId?.id != null ? element("div", {
     "key": item.id,
     "className": "col-12"
   }, false, element(resolve(options, "ShowCategory"), {
     "item": item,
     "category": ctx.category
-  }, true))), ctx.previous || ctx.next ? element("div", {
+  }, true)) : null), ctx.previous || ctx.next ? element("div", {
     "className": "my-4"
   }, false, ctx.previous ? element("a", {
     "href": "#",

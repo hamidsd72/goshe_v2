@@ -1,4 +1,5 @@
 import React from 'react'
+import axios from 'axios'
 import { beforeEach, test, expect } from 'vitest'
 import { render, act } from '@testing-library/react'
 import { configureRouter } from '@/app/router'
@@ -22,6 +23,14 @@ test.each(Object.entries(modules))('%s renders with legacy prop contracts', asyn
   const declared=Object.fromEntries(Object.entries(props).filter(([key])=>Object.hasOwn(module.options.props || {},key)))
   const view=render(<Page {...declared}/>); await flush()
   expect(view.container.innerHTML.length).toBeGreaterThan(0)
+})
+test('a consultant without a linked account has no card or statistics request', async () => {
+  const ShowCategory = modules['../src/components/ShowCategory.jsx'].default
+  axios.post.mockClear()
+  const view = render(<ShowCategory item={{ ...author, userId: null }} category={[category]} />)
+  await flush()
+  expect(view.container).toBeEmptyDOMElement()
+  expect(axios.post).not.toHaveBeenCalled()
 })
 test('Star inherits parent color classes',async()=>{
   const Star=modules['../src/components/Star.jsx'].default

@@ -19,9 +19,11 @@ const options = {
     category: {}
   },
   mounted() {
+    const authorId = this.item?.userId?.id;
+    if (authorId == null) return;
     axios.post('countcomment/', {
-      authorId: this.item.userId.id
-    }).then(response => this.counter = response.data).catch(e => e.response.data);
+      authorId
+    }).then(response => this.counter = response.data).catch(() => {});
   },
   methods: {
     checkTime() {
@@ -124,7 +126,7 @@ const options = {
 export { options };
 export default function Page(props) {
   const ctx = usePage(options, props);
-  return inheritAttrs(React.createElement(React.Fragment, null, ctx.checkTime() ? element("div", {
+  return inheritAttrs(React.createElement(React.Fragment, null, ctx.item?.userId?.id != null && ctx.checkTime() ? element("div", {
     "className": "ShowCategory ShowCategoryComponent py-2 p-lg-3 mb-2 mt-lg-3 rounded text-right row bg-white"
   }, false, element("div", {
     "className": "col-lg-auto"
