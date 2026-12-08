@@ -1,6 +1,6 @@
 import React from 'react'
 import axios from 'axios'
-import { beforeEach, test, expect } from 'vitest'
+import { beforeEach, test, expect, vi } from 'vitest'
 import { render, act } from '@testing-library/react'
 import { configureRouter } from '@/app/router'
 import { routes } from '@/app/routes'
@@ -21,8 +21,14 @@ test.each(Object.entries(modules))('%s renders with legacy prop contracts', asyn
     items:[],me:author,sendbtn:true,logs:{},userId:1,id:1,title:category.title,slug:category.slug,baner:'/category.png'}
   const Page=module.default
   const declared=Object.fromEntries(Object.entries(props).filter(([key])=>Object.hasOwn(module.options.props || {},key)))
-  const view=render(<Page {...declared}/>); await flush()
-  expect(view.container.innerHTML.length).toBeGreaterThan(0)
+  // The consultant card only renders during the fixture's working hours.
+  if (name.endsWith('/ShowCategory.jsx')) vi.setSystemTime(new Date(2026, 11, 8, 12))
+  try {
+    const view=render(<Page {...declared}/>); await flush()
+    expect(view.container.innerHTML.length).toBeGreaterThan(0)
+  } finally {
+    if (name.endsWith('/ShowCategory.jsx')) vi.useRealTimers()
+  }
 })
 test('a consultant without a linked account has no card or statistics request', async () => {
   const ShowCategory = modules['../src/components/ShowCategory.jsx'].default
