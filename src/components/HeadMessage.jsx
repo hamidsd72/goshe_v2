@@ -3,6 +3,7 @@ import React from 'react';
 import { usePage, element, text, list, classes, resolve, asset, inheritAttrs } from '@/migration/runtime.jsx';
 import { paginatedResults } from "@/utils/apiTransport.js";
 import axios from 'axios';
+const defaultAvatar = asset('@/assets/default-avatar.svg');
 const options = {
   name: 'HeadMessage',
   props: {
@@ -159,7 +160,7 @@ export default function Page(props) {
     "alt": ctx.item.followId.id,
     "className": "img-circle rounded-circle img-border-glass"
   }, false) : element("img", {
-    "src": asset('@/assets/logo.png'),
+    "src": defaultAvatar,
     "alt": ctx.item.followId.id,
     "className": "img-circle rounded-circle img-border-glass"
   }, false)), element("div", {

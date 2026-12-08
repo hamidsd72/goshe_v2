@@ -28,7 +28,6 @@ const options = {
       servicesError: '',
       category: {},
       is_doctor: false,
-      msgNotSee: 0,
       onedayfirst: '',
       onedaylast: '',
       twodayfirst: '',
@@ -58,7 +57,6 @@ const options = {
       localStorage.setItem("username", response.data.username);
       this.$store.state.userId = response.data.id;
       this.$store.state.username = response.data.username;
-      axios.get(`messageNotSee/`).then(response => this.msgNotSee = response.data.messageNotSee);
       axios.get(`/amount-user/${response.data.id}/`).then(response => {
         localStorage.setItem("amount", response.data.amount);
         this.$store.state.amount = response.data.amount;
@@ -291,20 +289,7 @@ export default function Page(props) {
   const ctx = usePage(options, props);
   return inheritAttrs(React.createElement(React.Fragment, null, element("div", {
     "className": "Dashboard pt-lg-5 pb-3"
-  }, false, ctx.msgNotSee > 0 ? element("div", {
-    "className": "alert alert-warning alert-dismissible fade show",
-    "role": "alert"
-  }, false, element("a", {
-    "className": "float-right h1",
-    "data-dismiss": "alert",
-    "aria-label": "Close"
-  }, false, element("span", {
-    "aria-hidden": "true"
-  }, false, "×")), element(resolve(options, "router-link"), {
-    "to": "/connection"
-  }, true, element("h6", {
-    "className": "violet text-center ml-5"
-  }, false, "تعداد ", text(ctx.msgNotSee), " پیام خوانده نشده دارید. برای دیدن کلیک کنید"))) : null, element("div", {
+  }, false, element("div", {
     "className": "errors_box alert alert-danger alert-dismissible d-none"
   }, false, element("button", {
     "type": "button",

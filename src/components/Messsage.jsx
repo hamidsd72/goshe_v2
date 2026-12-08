@@ -2,6 +2,7 @@
 import React from 'react';
 import { usePage, element, text, list, resolve, asset, inheritAttrs } from '@/migration/runtime.jsx';
 import axios from 'axios';
+const defaultAvatar = asset('@/assets/default-avatar.svg');
 const options = {
   name: 'Message',
   props: {
@@ -111,7 +112,7 @@ export default function Page(props) {
     "src": i.userId.avatar,
     "alt": "Retail Admin"
   }, false) : element("img", {
-    "src": asset('@/assets/logo.png'),
+    "src": defaultAvatar,
     "alt": "Retail Admin"
   }, false), i.userId.first_name == 'علی' && i.userId.last_name == 'ناییج' ? element("div", {
     "className": "chat-name text-success"
@@ -125,7 +126,7 @@ export default function Page(props) {
     "src": i.userId.avatar,
     "alt": "Retail Admin"
   }, false) : element("img", {
-    "src": asset('@/assets/logo.png'),
+    "src": defaultAvatar,
     "alt": "Retail Admin"
   }, false), i.userId.first_name == 'علی' && i.userId.last_name == 'ناییج' ? element("div", {
     "className": "chat-name text-success"

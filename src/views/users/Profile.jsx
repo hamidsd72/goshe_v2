@@ -3,6 +3,7 @@ import React from 'react';
 import { usePage, element, resolve, inheritAttrs } from '@/migration/runtime.jsx';
 import axios from 'axios';
 import Profiles from "@/components/Profile.jsx";
+import { consultantTitle, usePageTitle } from '@/seo/pageTitle.js';
 const options = {
   name: 'ProfilePage',
   components: {
@@ -68,6 +69,7 @@ const options = {
 export { options };
 export default function Page(props) {
   const ctx = usePage(options, props);
+  usePageTitle(consultantTitle(ctx.item?.userId));
   return inheritAttrs(React.createElement(React.Fragment, null, !ctx.$store.state.runAnimation ? element("div", {
     "className": "Profile container my-3 pt-lg-4"
   }, false, element(resolve(options, "Profiles"), {

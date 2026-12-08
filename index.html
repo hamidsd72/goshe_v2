@@ -4,13 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>گوش شنوا</title>
-    <script>
-      const { pathname, search, hash } = window.location;
-      if (pathname === '/files' || pathname.startsWith('/files/')) {
-        const filePath = pathname === '/files' ? '/files/' : pathname;
-        window.location.replace('/api-backend' + filePath + search + hash);
-      }
-    </script>
   </head>
   <body>
     <div id="root"></div>

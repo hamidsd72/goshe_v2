@@ -3,6 +3,7 @@ import React from 'react';
 import { usePage, element, text, list, resolve, inheritAttrs } from '@/migration/runtime.jsx';
 import axios from 'axios';
 import ShowCategory from "@/components/ShowCategory.jsx";
+import { categoryTitle, usePageTitle } from '@/seo/pageTitle.js';
 const options = {
   name: 'ShowCategury',
   components: {
@@ -163,6 +164,7 @@ const options = {
 export { options };
 export default function Page(props) {
   const ctx = usePage(options, props);
+  usePageTitle(categoryTitle(ctx.category, ctx.$route.params.slug));
   return inheritAttrs(React.createElement(React.Fragment, null, !ctx.$store.state.runAnimation ? element("div", {
     "className": "ShowCategury container pt-lg-5"
   }, false, element("div", {

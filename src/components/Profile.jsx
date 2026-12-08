@@ -319,30 +319,21 @@ const options = {
         }).catch(e => this.usernameEM = e.response.data.errors, this.usernameE = true);
       }
     },
-    doFollow() {
+    async doFollow() {
       this.anime = true;
-      axios.get('/api/auth/users/me/').then(response => {
-        let uId = response.data.id;
-        axios.post('/createfollower/', {
-          userId: uId,
+      try {
+        const { data: user } = await axios.get('/api/auth/users/me/');
+        await axios.post('/createfollower/', {
+          userId: user.id,
           followId: this.item.userId.id,
-          requestUser: uId
-        }).then(response => {
-          void 0;
-          axios.post('/createfollower/', {
-            userId: this.item.userId.id,
-            followId: uId,
-            requestUser: uId
-          }).then(response => {
-            void 0;
-            this.$router.push("/connection");
-          }).catch(e => {
-            e.response;
-          });
-        }).catch(e => {
-          e.response;
+          requestUser: user.id
         });
-      });
+        this.$router.push('/connection');
+      } catch {
+        alert('ایجاد گفت‌وگو ناموفق بود. دوباره تلاش کنید.');
+      } finally {
+        this.anime = false;
+      }
     },
     categoryInline(cat) {
       let array = [this.item.certificate];
@@ -1017,7 +1008,7 @@ export default function Page(props) {
     "className": classes(["btn btn-block rounded", ctx.setPays ? 'btn-violet' : 'd-none']),
     "data-toggle": "modal",
     "data-target": ctx.$store.state.isAuthenticated ? '#payment_modal' : '#myModal'
-  }, false, text(ctx.num2fa(ctx.msgPay))))), ctx.item.services && !ctx.checkTime() ? element("div", {
+  }, false, text(ctx.num2fa(ctx.msgPay))))), ctx.item.services ? element("div", {
     "className": "profile-card-view bg-white rounded text-dark p-3 pt-4 mt-3 d-none d-lg-block",
     "style": "max-height: 500px;"
   }, false, ctx.item.visit_type == 'b' || 'c' ? element("div", {
@@ -1036,7 +1027,7 @@ export default function Page(props) {
     "className": "fas fa-circle violet mx-1"
   }, false), "جهت رزرو نوبت این مشاور کلیک کند"), element(resolve(options, "router-link"), {
     "to": `/visits/${ctx.item.id}/${ctx.item.userId.first_name + '-' + ctx.item.userId.last_name}`,
-    "className": "btn btn-info btn-block rounded"
+    "className": "btn btn-success btn-block rounded"
   }, true, "رزرو نوبت مشاور")) : null) : null, element("div", {
     "className": "profile-card-view bg-white rounded text-dark p-3 pt-4 mt-3 d-none d-lg-block",
     "style": "max-height: 500px;"

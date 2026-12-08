@@ -2,12 +2,14 @@
 import React from 'react';
 import { usePage, element, text, list, resolve, asset, inheritAttrs } from '@/migration/runtime.jsx';
 import axios from 'axios';
+const defaultAvatar = asset('@/assets/default-avatar.svg');
 const options = {
   name: 'ShowConnection',
   data() {
     return {
       me: '',
       items: '',
+      currentUserId: null,
       next: '',
       previous: '',
       sendbtn: true,
@@ -55,6 +57,7 @@ const options = {
     studentUpdate: function () {
       if (this.$route.params.id) {
         axios.get('api/auth/users/me/').then(response => {
+          this.currentUserId = response.data.id;
           axios.get(`message/?userId=${response.data.id}&followId=${this.$route.params.id}`).then(response => {
             this.items = response.data.results;
             this.next = response.data.next;
@@ -68,6 +71,7 @@ const options = {
       var currentdate = new Date();
       var datetime = currentdate.getFullYear() + '' + currentdate.getMonth() + '' + currentdate.getDay() + '' + currentdate.getHours() + '' + currentdate.getMinutes() + '' + currentdate.getSeconds();
       let file = event.target.files[0];
+      if (!file) return;
       let custom = file.slice(0, file.size);
       this.attachName = file.name;
       this.attach = new File([custom], `${this.$route.params.id}-${this.$route.params.requestUser}-${this.items.length}-${datetime}-${file.name}`);
@@ -134,43 +138,33 @@ export default function Page(props) {
     "className": "selected-user text-light text-center"
   }, false, " تعداد ", text(`${ctx.items.length} `), " پیام در این گفتگو وجود دارد ") : element("div", {
     "className": "selected-user text-secondary text-center"
-  }, false, "برای شروع یک پیام ارسال کنید"), list(ctx.items, i => element("div", {
-    "className": "chat-box chatContainerScroll mb-4 col-12",
-    "key": i.id
-  }, false, element("div", {
-    "className": "col-10 bg-light rounded"
-  }, false, element("div", {
-    "className": "row py-2"
-  }, false, i.userId.id == ctx.$route.params.requestUser ? element("div", {
-    "className": "col-auto"
-  }, false, i.userId.avatar ? element("img", {
-    "className": "img-circle rounded-circle img-border-glass",
-    "src": i.userId.avatar,
-    "alt": "Retail Admin"
-  }, false) : element("img", {
-    "className": "img-circle rounded-circle img-border-glass",
-    "src": asset('@/assets/logo.png'),
-    "alt": "Retail Admin"
-  }, false)) : null, element("div", {
-    "className": "col"
-  }, false, element("div", {
-    "className": "text-right"
-  }, false, text(i.userId.first_name == 'علی' && i.userId.last_name == 'ناییج' ? 'مدیر گوش شنوا' : `${i.userId.first_name} ${i.userId.last_name}`)), element("p", {
-    "className": "text-right m-0"
-  }, false, text(i.content), element("br", {}, false), i.attach ? element("a", {
-    "href": i.attach,
-    "target": "_blank"
-  }, false, "مشاهده پیوست") : null)), i.userId.id != ctx.$route.params.requestUser ? element("div", {
-    "className": "col-auto"
-  }, false, i.userId.avatar ? element("img", {
-    "className": "img-circle rounded-circle img-border-glass",
-    "src": i.userId.avatar,
-    "alt": "Retail Admin"
-  }, false) : element("img", {
-    "className": "img-circle rounded-circle img-border-glass",
-    "src": asset('@/assets/logo.png'),
-    "alt": "Retail Admin"
-  }, false)) : null)))), ctx.previous || ctx.next ? element("div", {
+  }, false, "برای شروع یک پیام ارسال کنید"), list(ctx.items, message => {
+    const sender = message.userId;
+    const outgoing = sender?.id != null && String(sender.id) === String(ctx.currentUserId);
+    const senderName = sender?.first_name;
+    return (
+      <div key={message.id} className="chat-box chatContainerScroll mb-4 col-12">
+        <div className="col-lg-10 bg-light rounded px-2  " style={outgoing ? { marginLeft: 'auto' } : { marginRight: 'auto' }}>
+          <div className={`row py-2 ${outgoing ? '' : 'flex-row-reverse'}`}>
+            <div className="col-auto">
+              <img className="img-sm-circle rounded-circle img-border-glass" src={sender?.avatar || defaultAvatar} alt="" />
+              <p className='m-1 m-lg-2 fw-bolder'>{senderName === 'علی ناییج' ? 'مدیر گوش شنوا' : senderName || 'کاربر'}</p>
+            </div>
+            <div className="col text-right text-break" style={{ minWidth: 0 }}>
+              <p className="m-0 text-end">{message.content}</p>
+              {message.attach && (
+                <a className="d-block mt-2" href={message.attach} target="_blank" rel="noopener noreferrer">
+                  <img key={message.attach} src={message.attach} className="img-fluid rounded d-block" alt="تصویر پیوست"
+                    onError={event => { event.currentTarget.hidden = true; event.currentTarget.classList.remove('d-block'); }} />
+                  مشاهده پیوست
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }), ctx.previous || ctx.next ? element("div", {
     "className": "container text-right"
   }, false, ctx.previous ? element("a", {
     "href": "#",

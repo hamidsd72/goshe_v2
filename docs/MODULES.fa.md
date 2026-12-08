@@ -417,7 +417,7 @@
 - چرخهٔ عمر و دادهٔ اولیه — `data`، `mounted`
 - متدها — `toggleServices()`، `doEdit()`، `setAvatar(event)`، `formatMoney(number)`، `refreshNumbers()`، `num2fa(element)`
 - Props و اجزای فرزند — `DatePicker`، `NumberModal`
-- درخواست‌های Axios — `GET /api/auth/users/me/`، `GET numbers/`، `GET messageNotSee/`، `GET /amount-user/${response.data.id}/`، `GET /my-user/${response.data.id}/`، `GET /userauthor/?userId=${response.data.id}`، `GET /category/`، `PATCH /createauthor/${this.user.id}/`، `PATCH /my-user/${this.user.id}/`
+- درخواست‌های Axios — `GET /api/auth/users/me/`، `GET numbers/`، `GET /amount-user/${response.data.id}/`، `GET /my-user/${response.data.id}/`، `GET /userauthor/?userId=${response.data.id}`، `GET /category/`، `PATCH /createauthor/${this.user.id}/`، `PATCH /my-user/${this.user.id}/`
 
 ### views/users/Notification.jsx
 

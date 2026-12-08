@@ -9,6 +9,8 @@ import { usePage } from '@/migration/runtime'
 import Login from '@/views/auth/Login'
 import Register from '@/views/auth/Register'
 import Categories from '@/views/Categury'
+import ShowCategury from '@/views/ShowCategury'
+import Profile from '@/views/users/Profile'
 import Dashboard from '@/views/users/Dashboard'
 import Reservation from '@/views/visit/Index'
 import MyReservations from '@/views/visit/MyReservations'
@@ -24,7 +26,7 @@ import { options as revenueOptions } from '@/views/users/Revenue'
 import Paystar from '@/views/PaystarResult'
 import Calls from '@/views/users/CallLog'
 import { options as walletOptions } from '@/views/users/TransactionCreate'
-import { options as messageOptions } from '@/views/users/ShowConnection'
+import ShowConnection, { options as messageOptions } from '@/views/users/ShowConnection'
 import { options as examOptions } from '@/views/exam/Create'
 import { options as ticketOptions } from '@/views/Ticket'
 import App from '@/App.jsx'
@@ -113,6 +115,23 @@ test('consultant registration validates mobile before creating an account', asyn
   await flush()
   expect(axios.post).not.toHaveBeenCalled()
 })
+test('category and profile titles use API names and restore the original title on exit', async () => {
+  const original = document.title
+  navigate('/showcategury/family')
+  const listing = render(<ShowCategury />)
+  await flush()
+  expect(document.title).toBe('مشاوره خانواده - گوش‌شنوا')
+  listing.unmount()
+  expect(document.title).toBe(original)
+
+  navigate('/profile/2/old-name')
+  const profile = render(<Profile />)
+  await flush()
+  expect(document.title).toBe('مشاور آزمایشی - مشاور گوش‌شنوا')
+  profile.unmount()
+  expect(document.title).toBe(original)
+})
+
 test('category reloads after the proxy returns 502', async () => {
   axios.get.mockRejectedValueOnce({ response: { status: 502 } })
   axios.get.mockResolvedValueOnce(response(page([category])))
@@ -213,6 +232,26 @@ test('wallet rejects an amount below the existing minimum', async () => {
   expect(p.ctx.msg).toContain('حداقل')
   expect(axios.post).not.toHaveBeenCalled()
 })
+test('conversation previews attachments on either side and keeps the link if preview fails', async () => {
+  const outgoing = '/api-backend/files/files/out.jpg'
+  const incoming = '/api-backend/files/files/in.jpg'
+  installFixtures({ 'message/?userId=1&followId=2': page([
+    { id: 1, userId: user, content: 'پیام اول', attach: outgoing },
+    { id: 2, userId: author.userId, content: 'پیام دوم', attach: incoming },
+  ]) })
+  navigate('/showconnection/2/2')
+  render(<ShowConnection />)
+  await flush()
+  const [first, second] = screen.getAllByAltText('تصویر پیوست')
+  expect(first).toHaveAttribute('src', outgoing)
+  expect(second).toHaveAttribute('src', incoming)
+  expect(first.closest('.col-10').style.marginLeft).toBe('auto')
+  expect(second.closest('.col-10').style.marginRight).toBe('auto')
+  fireEvent.error(second)
+  expect(second).not.toBeVisible()
+  expect(second.closest('a')).toHaveAttribute('href', incoming)
+})
+
 test('conversation sends text using multipart form and clears the composer', async () => {
   navigate('/showconnection/2/1')
   const p = probe(messageOptions); await flush()

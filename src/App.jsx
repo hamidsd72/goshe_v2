@@ -3,6 +3,7 @@ import React from 'react';
 import { usePage, element, text, resolve, inheritAttrs } from '@/migration/runtime.jsx';
 import "@/styles/App.css";
 import Navbar from "@/components/Navbar.jsx";
+import MessageNotifications from '@/app/MessageNotifications.jsx';
 const options = {
   name: 'App',
   components: {
@@ -37,7 +38,7 @@ export default function Page(props) {
   return inheritAttrs(React.createElement(React.Fragment, null, element("div", {
     "id": "main",
     "style": "direction: rtl;"
-  }, false, ctx.$route.name != 'Home' ? element("div", {}, false, element(resolve(options, "Navbar"), {}, true), !ctx.$store.state.pwaCheck ? element("div", {
+  }, false, <MessageNotifications token={ctx.$store.state.token} />, ctx.$route.name != 'Home' ? element("div", {}, false, element(resolve(options, "Navbar"), {}, true), !ctx.$store.state.pwaCheck ? element("div", {
     "className": "col-12 d-lg-none"
   }, false, element("div", {
     "id": "pwaAlert",
@@ -56,7 +57,7 @@ export default function Page(props) {
     "to": "/",
     "className": "text-dark ml-4"
   }, true, "نصب اپلیکیشن")))) : null) : null, element("div", {
-    "className": "routerView pt-3"
+    "className": "routerView"
   }, false, element(resolve(options, "router-view"), {}, true)), ctx.$store.state.runAnimation ? element("div", {
     "className": "layout-ring bg-light"
   }, false, element("div", {
