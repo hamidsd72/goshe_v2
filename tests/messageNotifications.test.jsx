@@ -14,6 +14,7 @@ test('shows initial unread messages, reopens on a fresh message, and clears at z
   try {
     emit({ count: 1, latestId: 10 })
     expect(screen.getByRole('link')).toHaveTextContent('تعداد 1 پیام خوانده نشده')
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/connection?unread=1')
     fireEvent.click(screen.getByRole('button', { name: 'بستن اعلان' }))
     emit({ type: 'heartbeat' })
     expect(screen.queryByRole('status')).toBeNull()

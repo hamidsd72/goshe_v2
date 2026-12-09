@@ -12,8 +12,7 @@ const options = {
     return {
       items: '',
       itemNotFound: false,
-      idS: [],
-      authors: '',
+      authors: [],
       next: '',
       previous: ''
     };
@@ -21,57 +20,37 @@ const options = {
   mounted() {
     this.$store.state.filter = false;
     axios.get('api/auth/users/me/').then(response => {
-      axios.get(`follower/?userId=${response.data.id}`).then(response => {
-        this.items = response.data.results;
-        this.next = response.data.next;
-        this.previous = response.data.previous;
-        if (response.data.results.length) {
-          this.itemNotFound = true;
-        }
-        for (let index = 0; index < this.items.length; index++) {
-          if (this.items[index].requestUser) {
-            this.idS.push(this.items[index].followId.id);
-          }
-          axios.post('find_author_list/', {
-            list: this.idS
-          }).then(response => this.authors = response.data).catch(e => void 0);
-        }
-      }).catch(e => void 0);
-    }).catch(e => void 0).finally(() => this.$store.state.runAnimation = false);
+      const filter = this.$route.query.unread === '1' ? '&unread=1' : '';
+      return this.switchPage(`follower/?userId=${response.data.id}${filter}`);
+    }).catch(() => {}).finally(() => this.$store.state.runAnimation = false);
   },
   methods: {
     author(items, userId) {
-      for (let index = 0; index < items.length; index++) {
-        if (items[index].userId == userId) {
-          return items[index];
-        }
-      }
-      return false;
+      return items.find(item => item.userId == userId) || false;
     },
-    switchPage(link) {
-      axios.get(link).then(response => {
-        void 0;
-        this.items = response.data.results;
-        this.next = response.data.next;
-        this.previous = response.data.previous;
-        if (response.data.results.length) {
-          this.itemNotFound = true;
+    async switchPage(link) {
+      try {
+        const { data } = await axios.get(link);
+        this.items = data.results;
+        this.next = data.next;
+        this.previous = data.previous;
+        this.itemNotFound = data.results.length > 0;
+        this.authors = [];
+        const ids = data.results.filter(item => item.requestUser && item.followId).map(item => item.followId.id);
+        if (ids.length) {
+          const { data: authors } = await axios.post('find_author_list/', { list: ids });
+          this.authors = Array.isArray(authors) ? authors : [];
         }
-        for (let index = 0; index < this.items.length; index++) {
-          if (this.items[index].requestUser) {
-            this.idS.push(this.items[index].followId.id);
-          }
-          axios.post('find_author_list/', {
-            list: this.idS
-          }).then(response => this.authors = response.data).catch(e => void 0);
-        }
-      }).catch(e => void 0);
+      } catch {
+        // Keep the current list if a page request fails.
+      }
     }
   }
 };
 export { options };
 export default function Page(props) {
   const ctx = usePage(options, props);
+  const unreadOnly = ctx.$route.query.unread === '1';
   return inheritAttrs(React.createElement(React.Fragment, null, element("div", {
     "className": "Connection container pt-lg-5"
   }, false, element("div", {
@@ -83,7 +62,12 @@ export default function Page(props) {
     "className": "btn btn-danger"
   }, true, element("i", {
     "className": "fa fa-close"
-  }, false))), ctx.itemNotFound ? element("div", {}, false, element("div", {
+  }, false))), unreadOnly ? (
+    <div className="d-flex justify-content-between align-items-center mb-3">
+      <h2 className="h6 mb-0">گفت‌وگوهای خوانده‌نشده</h2>
+      <a href="/connection">همهٔ گفت‌وگوها</a>
+    </div>
+  ) : null, ctx.itemNotFound ? element("div", {}, false, element("div", {
     "className": "px-lg-5 pb-4 border-bottom"
   }, false, element("div", {
     "className": "input-group bg-light rounded"
@@ -100,7 +84,7 @@ export default function Page(props) {
   }, false))))), element("div", {
     "className": "row"
   }, false, list(ctx.items, item => element("div", {
-    "key": item.id,
+    "key": item.followId?.id ?? item.id,
     "className": "col-lg-4"
   }, false, item.followId ? element(resolve(options, "HeadMessage"), {
     "item": item,
@@ -110,16 +94,18 @@ export default function Page(props) {
   }, false, ctx.previous ? element("a", {
     "href": "#",
     "className": "m-2 border redu20 p-2 shadow text-dark",
-    "onClick": () => {
+    "onClick": event => {
+      event.preventDefault();
       ctx.switchPage(ctx.previous);
     }
   }, false, "صفحه قبل") : null, ctx.next ? element("a", {
     "href": "#",
     "className": "m-2 border redu20 p-2 shadow text-dark",
-    "onClick": () => {
+    "onClick": event => {
+      event.preventDefault();
       ctx.switchPage(ctx.next);
     }
   }, false, "صفحه بعد") : null) : null) : element("div", {
     "className": "text-danger h6"
-  }, false, "موردی یافت نشد")))), props, options);
+  }, false, unreadOnly ? "گفت‌وگوی خوانده‌نشده‌ای ندارید" : "موردی یافت نشد")))), props, options);
 }

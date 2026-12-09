@@ -134,9 +134,11 @@ const options = {
       this.myUser = response.data.id;
       this.meUnmber = response.data.username;
     });
-    axios.post('newestFromUserMessage/', {
-      userId: this.item.followId.id
-    }).then(response => this.counter = response.data.messageNotSee);
+    if (!Number.isInteger(this.item.unread_count)) {
+      axios.post('newestFromUserMessage/', {
+        userId: this.item.followId.id
+      }).then(response => this.counter = response.data.messageNotSee).catch(() => {});
+    }
     axios.get('numbers/').then(response => {
       this.numbers = paginatedResults(response);
     }).catch(() => {
@@ -147,6 +149,7 @@ const options = {
 export { options };
 export default function Page(props) {
   const ctx = usePage(options, props);
+  const unreadCount = ctx.item.unread_count ?? ctx.counter;
   return inheritAttrs(React.createElement(React.Fragment, null, element("div", {
     "className": "connection-component card mb-0 mt-4"
   }, false, element("div", {
@@ -154,8 +157,8 @@ export default function Page(props) {
   }, false, element("div", {
     "className": "connection-component-avatar"
   }, false, element("div", {
-    "className": classes(["text-right", ctx.counter > 0 ? 'text-success' : 'text-secondary'])
-  }, false, "پیام ", text(ctx.num2fa(ctx.counter)), " جدید"), ctx.item.followId.avatar ? element("img", {
+    "className": classes(["text-right", unreadCount > 0 ? 'text-success' : 'text-secondary'])
+  }, false, "پیام ", text(ctx.num2fa(unreadCount)), " جدید"), ctx.item.followId.avatar ? element("img", {
     "src": ctx.item.followId.avatar,
     "alt": ctx.item.followId.id,
     "className": "img-circle rounded-circle img-border-glass"

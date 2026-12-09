@@ -44,7 +44,7 @@ export default function MessageNotifications({ token }) {
 
   return count > 0 && !dismissed ? (
     <div className="mt-lg-5 mb-0 alert alert-info d-flex align-items-center justify-content-between" role="status">
-      <a href="/connection">تعداد {count} پیام خوانده نشده دارید. مشاهدهٔ گفت‌وگوها</a>
+      <a href="/connection?unread=1">تعداد {count} پیام خوانده نشده دارید. مشاهدهٔ گفت‌وگوها</a>
       <button type="button" className="btn-close" aria-label="بستن اعلان" onClick={() => setDismissed(true)} />
     </div>
   ) : null
