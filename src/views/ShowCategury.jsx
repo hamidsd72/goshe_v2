@@ -12,82 +12,47 @@ const options = {
   data() {
     return {
       status: true,
-      items: {},
+      items: [],
+      contactType: "",
+      authorRequest: 0,
+      authorLoading: true,
+      authorError: false,
+      authorLink: "",
       category: {},
-      itemNotFounf: true,
       previous: '',
       next: '',
       onlineAuthor: 0,
       myCategory: this.$route.params.slug,
-      types: [{
-        slug: 'b',
-        content: 'هر دو'
-      }, {
-        slug: 'c',
-        content: 'تماس'
-      }, {
-        slug: 'm',
-        content: 'پیام'
-      }],
       results: '',
       search: ''
     };
   },
   methods: {
     refreshCategory(type) {
-      let inp_m = document.querySelector('.optradio_m');
-      let inp_c = document.querySelector('.optradio_c');
-      let inp_b = document.querySelector('.optradio_b');
-      inp_m.classList.remove('violet');
-      inp_c.classList.remove('violet');
-      inp_b.classList.remove('violet');
-      inp_m.classList.remove('border-violet');
-      inp_c.classList.remove('border-violet');
-      inp_b.classList.remove('border-violet');
-      inp_m.classList.remove('border');
-      inp_c.classList.remove('border');
-      inp_b.classList.remove('border');
-      if (type === 'm') {
-        inp_m.classList.add('border-violet');
-        inp_m.classList.add('violet');
-        inp_m.classList.remove('border');
-      }
-      if (type === 'c') {
-        inp_c.classList.add('border-violet');
-        inp_c.classList.add('violet');
-        inp_c.classList.remove('border');
-      }
-      if (type === 'b') {
-        inp_b.classList.add('border-violet');
-        inp_b.classList.add('violet');
-        inp_b.classList.remove('border');
-      }
-      if (type === 'b') {
-        axios.get(`author/?services=1&status=1&category=${this.$route.params.slug}`).then(response => {
-          this.items = response.data.results;
-          this.previous = response.data.previous;
-          this.next = response.data.next;
-        }).catch(e => {
-          void 0;
-        });
-      } else {
-        axios.get(`author/?services=1&status=1&visit_type=${type}&category=${this.$route.params.slug}`).then(response => {
-          this.items = response.data.results;
-          this.previous = response.data.previous;
-          this.next = response.data.next;
-        }).catch(e => {
-          void 0;
-        });
-      }
+      this.contactType = type;
+      const params = new URLSearchParams({ services: '1', status: '1', category: this.$route.params.slug });
+      if (type) params.set('contact_type', type);
+      return this.loadAuthors(`author/?${params}`);
     },
-    switchPage(link) {
-      axios.get(`${link}`).then(response => {
-        this.items = response.data.results;
-        this.previous = response.data.previous;
-        this.next = response.data.next;
-      }).catch(e => {
-        void 0;
-      });
+    async loadAuthors(link) {
+      const request = ++this.authorRequest;
+      this.authorLink = link;
+      this.authorLoading = true;
+      this.authorError = false;
+      this.items = [];
+      this.previous = '';
+      this.next = '';
+      try {
+        const { data } = await axios.get(link);
+        if (request !== this.authorRequest) return;
+        this.items = data.results.filter(item => item?.userId?.id != null);
+        this.previous = data.previous;
+        this.next = data.next;
+      } catch {
+        if (request === this.authorRequest) this.authorError = true;
+      } finally {
+        if (request === this.authorRequest) this.authorLoading = false;
+      }
     },
     checkStatus() {
       this.status = !this.status;
@@ -139,16 +104,7 @@ const options = {
   mounted() {
     this.$store.state.runAnimation = true;
     this.$store.state.filter = true;
-    axios.get(`author/?services=1&status=1&category=${this.$route.params.slug}`).then(response => {
-      this.items = response.data.results;
-      this.previous = response.data.previous;
-      this.next = response.data.next;
-      if (response.data.results[0]) {
-        this.itemNotFounf = false;
-      }
-    }).catch(e => {
-      void 0;
-    });
+    this.refreshCategory('');
     axios.get('category/').then(response => {
       this.category = response.data.results;
       response.data.results.forEach(ele => {
@@ -263,57 +219,34 @@ export default function Page(props) {
   }, false, element(resolve(options, "router-link"), {
     "to": "/category",
     "className": "btn btn-outline-info btn-block"
-  }, true, "نمایش لیست مشاوران"))), element("div", {
-    "className": "bg-white mt-2 py-3 rounded"
-  }, false, element("label", {
-    "htmlFor": "categoryInput"
-  }, false, "نوع ارتباط"), element("div", {
-    "className": "col-11 mx-auto"
-  }, false, element("div", {
-    "className": "row p-2 border rounded optradio_m"
-  }, false, element("div", {
-    "className": "col text-right"
-  }, false, "مشاوره متنی"), element("div", {
-    "className": "col-2 pl-2"
-  }, false, element("input", {
-    "type": "radio",
-    "className": "form-check-input",
-    "name": "optradio",
-    "onClick": () => {
-      ctx.refreshCategory('m');
-    }
-  }, false))), element("div", {
-    "className": "row p-2 border rounded mt-2 optradio_c"
-  }, false, element("div", {
-    "className": "col text-right"
-  }, false, "مشاوره تلفنی"), element("div", {
-    "className": "col-2 pl-2"
-  }, false, element("input", {
-    "type": "radio",
-    "className": "form-check-input",
-    "name": "optradio",
-    "onClick": () => {
-      ctx.refreshCategory('c');
-    }
-  }, false))), element("div", {
-    "className": "row border-violet violet p-2 rounded mt-2 optradio_b"
-  }, false, element("div", {
-    "className": "col text-right"
-  }, false, "تلفنی و متنی"), element("div", {
-    "className": "col-2 pl-2"
-  }, false, element("input", {
-    "type": "radio",
-    "className": "form-check-input",
-    "name": "optradio",
-    "checked": true,
-    "onClick": () => {
-      ctx.refreshCategory('b');
-    }
-  }, false)))))), element("div", {
+  }, true, "نمایش لیست مشاوران"))), (
+    <fieldset className="bg-white mt-2 p-3 rounded text-end" dir="rtl">
+      <legend className="float-none w-auto fs-6 fw-bold mb-2">نوع ارتباط</legend>
+      <div className="d-grid gap-2">
+        {[['', 'همه'], ['c', 'مشاوره تلفنی'], ['m', 'مشاوره متنی']].map(([value, label]) => {
+          const selected = ctx.contactType === value;
+          return (
+            <label key={value} className={`btn d-flex align-items-center gap-2 text-end px-3 py-2 border ${selected ? 'btn-outline-primary border-primary fw-bold' : 'btn-light'}`} style={{ minHeight: 44 }}>
+              <input className="form-check-input m-0 flex-shrink-0" type="radio" name="contactType"
+                value={value} checked={selected} onChange={() => ctx.refreshCategory(value)} />
+              {label}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  )), element("div", {
     "className": "col-lg p-0"
   }, false, element("div", {
-    "className": "ShowCateguryBox rounded my-lg-1"
-  }, false, list(ctx.items, item => item?.userId?.id != null ? element("div", {
+    "className": "ShowCateguryBox rounded my-lg-1",
+    "aria-busy": ctx.authorLoading
+  }, false,
+    ctx.authorLoading ? <p className="p-3 mb-0" role="status">در حال دریافت مشاوران…</p> :
+      ctx.authorError ? <div className="alert alert-warning m-2" role="alert">
+        دریافت فهرست مشاوران ممکن نشد.
+        <button type="button" className="btn btn-outline-dark ms-2" onClick={() => ctx.loadAuthors(ctx.authorLink)}>تلاش مجدد</button>
+      </div> : !ctx.items.length ? <p className="p-3 mb-0" role="status">مشاوری برای این نوع ارتباط پیدا نشد.</p> : null,
+    list(ctx.items, item => item?.userId?.id != null ? element("div", {
     "key": item.id,
     "className": "col-12"
   }, false, element(resolve(options, "ShowCategory"), {
@@ -324,14 +257,16 @@ export default function Page(props) {
   }, false, ctx.previous ? element("a", {
     "href": "#",
     "className": "m-2 border redu20 p-2 shadow text-dark",
-    "onClick": () => {
-      ctx.switchPage(ctx.previous);
+    "onClick": event => {
+      event.preventDefault();
+      ctx.loadAuthors(ctx.previous);
     }
   }, false, "صفحه قبل") : null, ctx.next ? element("a", {
     "href": "#",
     "className": "m-2 border redu20 p-2 shadow text-dark",
-    "onClick": () => {
-      ctx.switchPage(ctx.next);
+    "onClick": event => {
+      event.preventDefault();
+      ctx.loadAuthors(ctx.next);
     }
   }, false, "صفحه بعد") : null) : null)), element("div", {
     "id": "accordion",

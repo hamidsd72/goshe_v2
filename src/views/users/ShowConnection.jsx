@@ -109,10 +109,11 @@ const options = {
             this.attach = '';
             this.attachName = '';
             this.msgSendBtn = true;
-            axios.post('notification-for-users', {
-              "userId": this.$route.params.id,
-              "bodyId": "74630"
-            }).then(response => void 0).catch(e => void 0);
+            // SMS is handled by send_massege/.
+            // axios.post('notification-for-users', {
+            //   "userId": this.$route.params.id,
+            //   "bodyId": "74630"
+            // }).then(response => void 0).catch(e => void 0);
           }).catch(e => void 0);
         });
       } else {
